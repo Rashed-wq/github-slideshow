@@ -2,9 +2,13 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ورزش ۱۵">
+<meta name="theme-color" content="#e3412a">
 <title>ورزش ۱۵ دقیقه‌ای در خانه</title>
-<meta name="claude:search" content="A 15-minute home workout player in Persian (Dari) with animated figures that show each move, including dumbbell exercises. Press start and follow the warm-up, a dumbbell circuit and cool-down stretches with a countdown ring, beeps and form tips. A full-width red player with a white mannequin figure, like an interval timer or HIIT app, plus a weekly tracker.">
+<meta name="claude:search" content="A beginner 15-minute home workout player in Persian (Dari), laid out for iPhone screens, with animated figures that show each move, including dumbbell exercises. Press start and follow the warm-up, a dumbbell circuit and cool-down stretches with a countdown ring, beeps and form tips. A full-width red player with a white mannequin figure, like an interval timer or HIIT app, plus a weekly tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
@@ -13,13 +17,14 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.65 Vazirmatn,Tahoma,"Segoe UI",sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 Vazirmatn,-apple-system,"Geeza Pro",Tahoma,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
 .band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin-inline:auto}
 h1{font-size:clamp(32px,5vw,50px);line-height:1.1;margin:0 0 6px;font-weight:800}
 h2{font-weight:800;line-height:1.15}
 h3{font-size:19px;margin:0 0 8px;line-height:1.3}
-.top{padding-bottom:18px}
+.top{padding-bottom:18px;padding-top:max(clamp(24px,4vw,56px),calc(env(safe-area-inset-top,0px) + 12px))}
+.notes{padding-bottom:max(clamp(24px,4vw,56px),calc(env(safe-area-inset-bottom,0px) + 24px))}
 .sub{margin:0;color:var(--mut);max-width:64ch}
 .player{background:var(--red);color:#fff;padding-top:clamp(18px,3vw,40px)}
 .pl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,48px);align-items:center}
@@ -40,7 +45,7 @@ h3{font-size:19px;margin:0 0 8px;line-height:1.3}
 .tv b{font-size:36px;line-height:1;font-weight:800;unicode-bidi:isolate}
 .tv span{font-size:13px;opacity:.85;margin-top:4px}
 .ctl{display:flex;flex-wrap:wrap;gap:10px}
-button{font:inherit;cursor:pointer}
+button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 .ctl button{min-height:48px;padding:0 18px;border-radius:999px;border:2px solid rgba(255,255,255,.75);background:transparent;color:#fff;font-weight:600}
 .ctl .go{background:#fff;color:#b8301c;border-color:#fff;min-width:124px;font-size:18px;font-weight:800}
 .ctl button:hover{background:rgba(255,255,255,.14)}.ctl .go:hover{background:#ffeae5}
@@ -70,7 +75,7 @@ button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .row small{color:var(--mut);font-size:14px}
 .row em{font-style:normal;font-size:13px;background:var(--ink);color:var(--bg);padding:1px 8px;border-radius:999px;margin-inline-start:6px;white-space:nowrap}
 .notes{background:var(--pink)}
-.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px clamp(16px,3vw,48px)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:24px clamp(16px,3vw,48px)}
 .cols p,.cols ul{margin:0}
 .cols ul{padding-inline-start:20px}
 .cols li{margin:4px 0}
@@ -90,15 +95,21 @@ button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .hd{fill:var(--fg)}
 .db{fill:#221a18}.db2{fill:#7a6a65}
 .ghost{opacity:.32}
-@media(max-width:860px){.groups,.cols{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){.pl{grid-template-columns:minmax(0,1fr)}.stage{max-width:min(440px,42vh)}.timer{width:112px;height:112px}.tv b{font-size:30px}}
+@media(max-width:860px){.groups{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+.pl{grid-template-columns:minmax(0,1fr);gap:10px}.info{display:contents}
+.phase{order:1}#name{order:2;margin:0}.stage{order:3;max-width:min(440px,44vh,100%)}.tw{order:4;justify-content:center;gap:12px 16px}.mus{order:5;margin:4px 0 0}.cue{order:6;margin:0}.tips{order:7}.hint{order:8;justify-self:start}
+.timer{width:104px;height:104px}.tv b{font-size:28px}
+.ctl{flex:1 1 200px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.ctl .go{grid-column:1/-1;min-height:54px}.ctl button{padding:0 10px}#snd{grid-column:1/-1;min-height:44px}
+}
+@media(max-width:600px){.sub{display:none}h1{font-size:32px}.player{padding-top:14px}}
 </style>
 </head>
 <body>
 <header class="band top">
  <div class="wrap">
   <h1>ورزش ۱۵ دقیقه‌ای در خانه</h1>
-  <p class="sub">۱۸ حرکت در سه بخش: گرم کردن، تمرین با دمبل و کشش. فقط یک جفت دمبل و یک زیرانداز لازم است. دکمهٔ شروع را بزنید و همراه تصویر متحرک حرکت کنید.</p>
+  <p class="sub">سطح مبتدی · ۱۸ حرکت در سه بخش: گرم کردن، تمرین با دمبل سبک و کشش. فقط یک جفت دمبل و یک زیرانداز لازم است. دکمهٔ شروع را بزنید و همراه تصویر متحرک حرکت کنید.</p>
  </div>
 </header>
 
@@ -132,6 +143,7 @@ button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 <section class="band plan">
  <div class="wrap">
   <h2>برنامهٔ کامل: ۳ + ۱۰ + ۲ دقیقه</h2>
+  <p class="foot" style="margin:-10px 0 16px">سطح مبتدی: در بخش دمبل هر حرکت ۳۵ ثانیه کار و ۲۵ ثانیه استراحت.</p>
   <div id="groups" class="groups"></div>
  </div>
 </section>
@@ -140,7 +152,9 @@ button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
  <div class="wrap cols">
   <div>
    <h3>وزن دمبل را چطور انتخاب کنیم؟</h3>
-   <p>وزنی بگیرید که ۲ تا ۳ تکرار آخر سخت باشد ولی فرم حرکت درست بماند. برای شروع معمولاً ۲ تا ۵ کیلو و برای افراد باتجربه‌تر ۶ تا ۱۲ کیلو مناسب است (تقریبی). برای اسکوات، لانج و ددلیفت وزن بیشتر و برای نشر از جانب وزن سبک‌تر بهتر است.</p>
+   <p>دمبل‌های ۱ تا ۵ کیلو برای سطح مبتدی مناسب‌اند. با دمبل سبک حرکت را آهسته انجام دهید (۳ ثانیه پایین، ۱ ثانیه بالا) تا عضله بیشتر کار کند. برای نشر از جانب و پرس سرشانه سبک‌ترین دمبل و برای اسکوات، لانج و ددلیفت سنگین‌ترین را بردارید.</p>
+   <h3 style="margin-top:16px">پیشرفت</h3>
+   <p>وقتی ۱۵ تکرار آسان شد (معمولاً بعد از ۲ تا ۳ هفته)، شنا را روی پنجهٔ پا انجام دهید یا دمبل سنگین‌تر بردارید.</p>
   </div>
   <div>
    <h3>نکات ایمنی</h3>
@@ -149,6 +163,15 @@ button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
     <li>درد تیز، سرگیجه یا تنگی نفس: فوراً توقف کنید.</li>
     <li>اگر بیماری قلبی، فشار خون بالا، بارداری یا آسیب‌دیدگی دارید، اول با داکتر مشورت کنید.</li>
     <li>روی سطح غیرلغزنده و با کفش ورزشی یا پای برهنه تمرین کنید.</li>
+   </ul>
+  </div>
+  <div>
+   <h3>نکته‌های آیفون</h3>
+   <ul>
+    <li>اگر صدای بوق نمی‌آید، کلید بی‌صدای کنار آیفون را خاموش کنید و صدا را بلند کنید.</li>
+    <li>تا جای ممکن صفحه روشن می‌ماند. اگر خاموش شد: Settings ← Display &amp; Brightness ← Auto-Lock را روی Never بگذارید و بعد از ورزش برگردانید.</li>
+    <li>اگر صفحه قفل شود، زمان‌سنج بعد از باز کردن دوباره از همان‌جا ادامه می‌دهد.</li>
+    <li>آیفون را عمودی به دیوار یا یک لیوان تکیه دهید تا تصویر را از دور ببینید.</li>
    </ul>
   </div>
   <div>
@@ -189,36 +212,36 @@ const X=[
  f:[S({a1:-30,e1:60,a2:50,e2:140,l1:85,k1:5,f1:100}),S({a1:50,e1:140,a2:-30,e2:60,l2:85,k2:5,f2:100})],
  t:['زانو را تا ارتفاع لگن بالا بیاورید','دست مخالف همراه پا حرکت کند','قد راست و نگاه رو به جلو']},
 
-{g:1,n:'اسکوات گابلت',m:'ران، باسن و شکم',c:'۱۰ تا ۱۵ تکرار',w:45,r:15,d:3200,an:'n1',db:'g',
+{g:1,n:'اسکوات گابلت',m:'ران، باسن و شکم',c:'۱۲ تا ۱۵ تکرار آهسته',w:35,r:25,d:3200,an:'n1',db:'g',
  f:[S({a:20,e:160}),S({t:35,a:55,e:195,l:80,k:-25})],
  t:['یک دمبل را عمودی جلوی سینه با دو دست بگیرید','تا جایی پایین بروید که ران موازی زمین شود','سینه بالا، آرنج‌ها بین زانوها']},
-{g:1,n:'پارو با دمبل (خم)',m:'پشت و جلوبازو',c:'۱۰ تا ۱۲ تکرار',w:45,r:15,d:2800,an:'n1',ax:88,db:'h',
+{g:1,n:'پارو با دمبل (خم)',m:'پشت و جلوبازو',c:'۱۲ تا ۱۵ تکرار',w:35,r:25,d:2800,an:'n1',ax:88,db:'h',
  f:[S({t:55,h:-10,a:0,e:0,l:30}),S({t:55,h:-10,a:-100,e:-5,l:30})],
  t:['از لگن خم شوید؛ کمر صاف و زانوها کمی خم','آرنج‌ها را به سمت لگن بالا بکشید','در بالا کتف‌ها را به هم نزدیک کنید و آهسته پایین بیاورید']},
-{g:1,n:'شنا سوئدی',m:'سینه، پشت‌بازو و شانه',c:'هر چند تکرار که با فرم درست بتوانید',w:45,r:15,d:2800,an:'o1',ax:24,
- f:[S({t:69,a:0,e:0,l:-69,k:-69,f:21}),S({t:82,a:-73,e:42,l:-82,k:-82,f:8})],
- t:['بدن از سر تا پاشنه یک خط صاف','آرنج‌ها حدود ۴۵ درجه از بدن فاصله داشته باشند','نسخهٔ آسان‌تر: زانوها روی زمین']},
-{g:1,n:'پرس سرشانه با دمبل',m:'شانه و پشت‌بازو',c:'۸ تا ۱۲ تکرار',w:45,r:15,fr:1,d:2800,db:'h',
+{g:1,n:'شنا سوئدی روی زانو',m:'سینه، پشت‌بازو و شانه',c:'۸ تا ۱۲ تکرار',w:35,r:25,d:2800,an:'k1',ay:6,ax:46,
+ f:[S({t:54,a:0,e:0,l:-54,k:-115,f:-125}),S({t:78,a:-93,e:31,l:-78,k:-115,f:-125})],
+ t:['زانوها روی زمین؛ بدن از سر تا زانو یک خط صاف','دست‌ها کمی بازتر از شانه، آرنج‌ها حدود ۴۵ درجه','وقتی آسان شد، روی پنجهٔ پا انجام دهید']},
+{g:1,n:'پرس سرشانه با دمبل',m:'شانه و پشت‌بازو',c:'۱۲ تا ۱۵ تکرار',w:35,r:25,fr:1,d:2800,db:'h',
  f:[F({a:90,e:180,l:5,k:5}),F({a:165,e:172,l:5,k:5})],
  t:['دمبل‌ها کنار گوش و آرنج‌ها زیر مچ دست','مستقیم بالا ببرید و آرنج را قفل نکنید','شکم سفت؛ کمر را قوس ندهید']},
-{g:1,n:'لانج معکوس با دمبل',m:'ران، باسن و تعادل',c:'هر تکرار پا را عوض کنید',w:45,r:15,d:3200,an:'n1',ax:122,db:'h',
+{g:1,n:'لانج معکوس با دمبل',m:'ران، باسن و تعادل',c:'هر تکرار پا را عوض کنید',w:35,r:25,d:3200,an:'n1',ax:122,db:'h',
  f:[S({a:0,e:0}),S({t:5,a:3,e:3,l1:80,k1:0,l2:-20,k2:-82,f2:55})],
  t:['یک قدم بلند به عقب بردارید','زانوی جلو بالای مچ پا، زانوی عقب نزدیک زمین','با فشار پاشنهٔ پای جلو برگردید']},
-{g:1,n:'ددلیفت رومانیایی با دمبل',m:'پشت ران، باسن و کمر',c:'۱۰ تا ۱۲ تکرار آهسته',w:45,r:15,d:3600,an:'n1',ax:86,db:'c',
+{g:1,n:'ددلیفت رومانیایی با دمبل',m:'پشت ران، باسن و کمر',c:'۱۲ تا ۱۵ تکرار آهسته',w:35,r:25,d:3600,an:'n1',ax:86,db:'c',
  f:[S({a:8,e:8,l:5,k:-2}),S({t:65,h:-15,a:-15,e:-15,l:45,k:-8})],
  t:['زانوها کمی خم و ثابت بمانند','باسن را به عقب هل دهید؛ دمبل‌ها نزدیک پاها پایین بروند','کمر صاف؛ تا کمی پایین‌تر از زانو']},
-{g:1,n:'جلوبازو با دمبل',m:'جلوبازو',c:'۱۰ تا ۱۲ تکرار',w:45,r:15,d:2600,an:'n1',db:'c',
+{g:1,n:'جلوبازو با دمبل',m:'جلوبازو',c:'۱۲ تا ۱۵ تکرار',w:35,r:25,d:2600,an:'n1',db:'c',
  f:[S({a:2,e:5}),S({a:-6,e:155})],
- t:['آرنج‌ها کنار بدن ثابت بمانند','دو ثانیه آهسته پایین بیاورید','بدن را تاب ندهید']},
-{g:1,n:'نشر از جانب با دمبل',m:'سرشانه (بخش کناری)',c:'۱۰ تا ۱۵ تکرار با وزن سبک',w:45,r:15,fr:1,d:2800,db:'c',
+ t:['آرنج‌ها کنار بدن ثابت بمانند','با دمبل سبک آهسته کار کنید: ۳ ثانیه پایین بیاورید','بدن را تاب ندهید']},
+{g:1,n:'نشر از جانب با دمبل',m:'سرشانه (بخش کناری)',c:'۱۲ تا ۱۵ تکرار با کنترل',w:35,r:25,fr:1,d:2800,db:'c',
  f:[F({a:10,e:14,l:4,k:4}),F({a:85,e:92,l:4,k:4})],
  t:['آرنج‌ها کمی خم','تا ارتفاع شانه، نه بالاتر','شانه‌ها را به سمت گوش بالا نکشید']},
-{g:1,n:'پل باسن',m:'باسن، پشت ران و کمر',c:'در بالا یک ثانیه نگه دارید',w:45,r:15,d:3000,an:'n1',ax:150,
+{g:1,n:'پل باسن',m:'باسن، پشت ران و کمر',c:'در بالا یک ثانیه نگه دارید',w:35,r:25,d:3000,an:'n1',ax:150,
  f:[S({t:-90,a:90,e:90,l:125,k:47}),S({t:-106,h:16,a:90,e:90,l:106,k:40})],
  t:['پاشنه‌ها نزدیک باسن روی زمین','لگن را بالا ببرید تا شانه، لگن و زانو در یک خط شوند','سخت‌ترش کنید: یک دمبل روی لگن بگذارید']},
-{g:1,n:'پلانک ساعد',m:'شکم، کمر و شانه',c:'۴۵ ثانیه ثابت نگه دارید',w:45,r:15,d:4000,an:'o1',ax:24,
+{g:1,n:'پلانک ساعد',m:'شکم، کمر و شانه',c:'۳۵ ثانیه ثابت نگه دارید',w:35,r:25,d:4000,an:'o1',ax:24,
  f:[S({t:82,a:0,e:90,l:-82,k:-82,f:8}),S({t:81,a:1,e:90,l:-81,k:-81,f:9})],
- t:['آرنج‌ها دقیقاً زیر شانه‌ها','باسن نه بالا برود نه پایین بیفتد','آرام و منظم نفس بکشید']},
+ t:['آرنج‌ها دقیقاً زیر شانه‌ها و باسن نه بالا نه پایین','اگر سخت شد، زانوها را روی زمین بگذارید','آرام و منظم نفس بکشید']},
 
 {g:2,n:'کشش پشت ران',m:'پشت ران و کمر',c:'آهسته خم شوید و نگه دارید',w:30,r:0,d:8000,an:'n1',ax:84,
  f:[S({a:5,e:5}),S({t:110,h:15,a:-30,e:-30,l:15,k:-3}),S({t:110,h:15,a:-30,e:-30,l:15,k:-3}),S({a:5,e:5})],
