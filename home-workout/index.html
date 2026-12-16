@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>ورزش ۱۵ دقیقه‌ای در خانه</title>
-<meta name="claude:search" content="A beginner 15-minute home workout player in Persian (Dari), laid out for iPhone screens, with animated 3D mannequin figures that show each move and highlight the working muscles, including dumbbell exercises. Press start and follow the warm-up, a dumbbell circuit and cool-down stretches with a countdown ring, beeps and form tips. A full-width red player with a lit 3D mannequin you can drag to rotate, like an interval timer or HIIT app, plus a weekly tracker.">
+<meta name="claude:search" content="A beginner 15-minute home workout player in Persian (Dari), laid out for iPhone and Android phones and installable as an app, with animated 3D mannequin figures that show each move and highlight the working muscles, including dumbbell exercises. Press start and follow the warm-up, a dumbbell circuit and cool-down stretches with a countdown ring, beeps and form tips. A full-width red player with a lit 3D mannequin you can drag to rotate, like an interval timer or HIIT app, plus a weekly tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
@@ -114,7 +114,7 @@ button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 <header class="band top">
  <div class="wrap">
   <h1>ورزش ۱۵ دقیقه‌ای در خانه</h1>
-  <p class="sub">سطح مبتدی · ۱۸ حرکت در سه بخش: گرم کردن، تمرین با دمبل سبک و کشش. فقط یک جفت دمبل و یک زیرانداز لازم است. دکمهٔ شروع را بزنید و همراه تصویر سه‌بعدی حرکت کنید.</p>
+  <p class="sub">سطح مبتدی · برای آیفون و اندروید · ۱۸ حرکت در سه بخش: گرم کردن، تمرین با دمبل سبک و کشش. فقط یک جفت دمبل و یک زیرانداز لازم است. دکمهٔ شروع را بزنید و همراه تصویر سه‌بعدی حرکت کنید.</p>
  </div>
 </header>
 
@@ -171,14 +171,15 @@ button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
    </ul>
   </div>
   <div>
-   <h3>نصب روی آیفون</h3>
-   <p id="inst">این صفحه را در Safari باز کنید، دکمهٔ اشتراک‌گذاری (مربع با فلش رو به بالا) را بزنید، «Add to Home Screen» و بعد «Add» را انتخاب کنید. آیکون برنامه روی صفحهٔ اصلی آیفون می‌آید و تمام‌صفحه باز می‌شود.</p>
-   <h3 style="margin-top:16px">نکته‌های آیفون</h3>
+   <h3>نصب روی گوشی</h3>
+   <p id="inst"><b>آیفون:</b> این صفحه را در Safari باز کنید، دکمهٔ اشتراک‌گذاری (مربع با فلش رو به بالا) را بزنید، «Add to Home Screen» و بعد «Add» را انتخاب کنید.<br><b>اندروید:</b> این صفحه را در Chrome باز کنید، منوی سه‌نقطه (⋮) را بزنید و «Install app» یا «Add to Home screen» را انتخاب کنید.</p>
+   <p style="margin-top:10px"><button id="ib" class="mark" type="button" hidden>نصب برنامه روی این گوشی</button></p>
+   <h3 style="margin-top:16px">نکته‌های گوشی</h3>
    <ul>
-    <li>اگر صدای بوق نمی‌آید، کلید بی‌صدای کنار آیفون را خاموش کنید و صدا را بلند کنید.</li>
-    <li>تا جای ممکن صفحه روشن می‌ماند. اگر خاموش شد: Settings ← Display &amp; Brightness ← Auto-Lock را روی Never بگذارید و بعد از ورزش برگردانید.</li>
+    <li>آیفون: اگر صدای بوق نمی‌آید، کلید بی‌صدای کنار گوشی را خاموش کنید. اندروید: حالت بی‌صدا و «مزاحم نشوید» را خاموش کنید. در اندروید گوشی با هر بوق کمی می‌لرزد.</li>
+    <li>تا جای ممکن صفحه روشن می‌ماند. اگر خاموش شد، زمان خاموش شدن صفحه را بیشتر کنید: آیفون Settings ← Display &amp; Brightness ← Auto-Lock، اندروید Settings ← Display ← Screen timeout.</li>
     <li>اگر صفحه قفل شود، زمان‌سنج بعد از باز کردن دوباره از همان‌جا ادامه می‌دهد.</li>
-    <li>آیفون را عمودی به دیوار یا یک لیوان تکیه دهید تا تصویر را از دور ببینید.</li>
+    <li>گوشی را عمودی به دیوار یا یک لیوان تکیه دهید تا تصویر را از دور ببینید.</li>
    </ul>
   </div>
   <div>
@@ -381,7 +382,7 @@ const segs=[...$('bar').querySelectorAll('i')];
 let st={i:0,ph:'idle',left:X[0].w},run=false,snd=true,ac=null,wl=null;
 const hot=window.claude?.hot;
 function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
-function beep(f,d){if(!snd||!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function beep(f,d){if(!snd)return;try{navigator.vibrate?.(Math.round(d*400))}catch(e){}if(!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
 async function lock(){try{wl=await navigator.wakeLock?.request('screen')}catch(e){}}
 function phaseLen(){const x=X[st.i];return st.ph==='prep'?5:st.ph==='rest'?x.r:x.w}
 function next(){
@@ -452,7 +453,11 @@ function week(){const a=new Set(days()),t=new Date(),s=new Date(t.getFullYear(),
  $('week').innerHTML=h;$('sum').textContent=fa(a.size);const on=a.has(tk);$('mark').setAttribute('aria-pressed',on);$('mark').textContent=on?'امروز ثبت شد':'ثبت امروز'}
 $('mark').addEventListener('click',()=>{const k=dk(new Date());let a=days();a=a.includes(k)?a.filter(s=>s!==k):[...a,k];saveDays(a);week()});
 week();
-if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)$('inst').textContent='برنامه روی آیفون شما نصب شده است و بدون اینترنت هم کار می‌کند.';
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)$('inst').textContent='برنامه روی گوشی شما نصب شده است و بدون اینترنت هم کار می‌کند.';
+let bip=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;$('ib').hidden=false});
+$('ib').addEventListener('click',async()=>{if(!bip)return;bip.prompt();try{await bip.userChoice}catch(e){}bip=null;$('ib').hidden=true});
+addEventListener('appinstalled',()=>{$('ib').hidden=true;$('inst').textContent='برنامه روی گوشی شما نصب شد.'});
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.self===window.top)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
 // --- animation loop ---
