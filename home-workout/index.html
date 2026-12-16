@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ورزش ۱۵ دقیقه‌ای در خانه</title>
+<meta name="claude:search" content="A 15-minute home workout player in Persian (Dari) with animated figures that show each move, including dumbbell exercises. Press start and follow the warm-up, a dumbbell circuit and cool-down stretches with a countdown ring, beeps and form tips. A full-width red player with a white mannequin figure, like an interval timer or HIIT app, plus a weekly tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141010);--ink:light-dark(#1c1615,#f4eeeb);--mut:light-dark(#6b5d59,#b8a9a4);--red:light-dark(#e3412a,#b3311e);--pink:light-dark(#ffe4dd,#3a1f19);--line:light-dark(#efe2de,#33241f);--fg:#fff;--far:rgba(255,255,255,.5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 Vazirmatn,Tahoma,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.1;margin:0 0 6px;font-weight:800}
+h2{font-weight:800;line-height:1.15}
+h3{font-size:19px;margin:0 0 8px;line-height:1.3}
+.top{padding-bottom:18px}
+.sub{margin:0;color:var(--mut);max-width:64ch}
+.player{background:var(--red);color:#fff;padding-top:clamp(18px,3vw,40px)}
+.pl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,48px);align-items:center}
+.stage{position:relative;width:100%;max-width:min(580px,66vh);margin-inline:auto;aspect-ratio:1;background:rgba(255,255,255,.08);border-radius:28px}
+.stage svg{width:100%;height:100%;display:block}
+.fig{transform:scaleX(-1)}
+.badge{position:absolute;top:14px;inset-inline-start:14px;background:rgba(0,0,0,.2);padding:4px 14px;border-radius:999px;font-size:14px;font-weight:600}
+.phase{margin:0;font-weight:600;opacity:.92}
+#name{font-size:clamp(28px,4vw,44px);margin:2px 0 4px}
+.mus{margin:0 0 14px;opacity:.88}
+.tw{display:flex;flex-wrap:wrap;align-items:center;gap:18px 22px}
+.timer{position:relative;width:128px;height:128px;flex:none}
+.ring{width:100%;height:100%;transform:rotate(-90deg)}
+.rt,.rf{fill:none;stroke-width:9}
+.rt{stroke:rgba(255,255,255,.25)}
+.rf{stroke:#fff;stroke-linecap:round;stroke-dasharray:339.3}
+.tv{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.tv b{font-size:36px;line-height:1;font-weight:800;unicode-bidi:isolate}
+.tv span{font-size:13px;opacity:.85;margin-top:4px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px}
+button{font:inherit;cursor:pointer}
+.ctl button{min-height:48px;padding:0 18px;border-radius:999px;border:2px solid rgba(255,255,255,.75);background:transparent;color:#fff;font-weight:600}
+.ctl .go{background:#fff;color:#b8301c;border-color:#fff;min-width:124px;font-size:18px;font-weight:800}
+.ctl button:hover{background:rgba(255,255,255,.14)}.ctl .go:hover{background:#ffeae5}
+button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.ctl button:focus-visible{outline-color:#fff}
+.cue{margin:14px 0 4px;font-weight:600}
+.tips{margin:0;padding:0;list-style:none}
+.tips li{position:relative;padding-inline-start:20px;margin:6px 0;max-width:52ch}
+.tips li::before{content:"";position:absolute;inset-inline-start:2px;top:.62em;width:8px;height:8px;border-radius:50%;background:#fff}
+.hint{display:inline-block;margin:10px 0 0;background:#fff;color:#b8301c;padding:4px 14px;border-radius:999px;font-weight:600}
+.hint:empty{display:none}
+.prog{margin-top:clamp(18px,3vw,34px)}
+.bar{display:flex;gap:3px;height:10px}
+.seg{background:rgba(255,255,255,.28);border-radius:5px;overflow:hidden}
+.seg i{display:block;height:100%;width:0;background:#fff}
+.seg.g1{background:rgba(0,0,0,.18)}
+.pt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin:10px 0 0;font-weight:600}
+.plan h2{font-size:clamp(26px,3.4vw,36px);margin:0 0 18px}
+.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px clamp(16px,3vw,40px)}
+.gh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid var(--red);padding-bottom:6px;margin-bottom:4px}
+.gh span{color:var(--mut);font-size:14px}
+.row{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 6px;color:inherit;min-height:44px;border-radius:12px}
+.row:hover{background:var(--pink)}
+.row.on{background:var(--pink);box-shadow:inset -4px 0 0 var(--red)}
+.row svg{width:62px;height:62px;flex:none;background:var(--red);border-radius:14px}
+.row b{display:block;font-weight:600;line-height:1.35}
+.row small{color:var(--mut);font-size:14px}
+.row em{font-style:normal;font-size:13px;background:var(--ink);color:var(--bg);padding:1px 8px;border-radius:999px;margin-inline-start:6px;white-space:nowrap}
+.notes{background:var(--pink)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px clamp(16px,3vw,48px)}
+.cols p,.cols ul{margin:0}
+.cols ul{padding-inline-start:20px}
+.cols li{margin:4px 0}
+.week{display:flex;gap:8px;margin:6px 0 12px;flex-wrap:wrap}
+.dy{display:grid;justify-items:center;gap:4px;font-size:14px;color:var(--mut)}
+.dy i{width:30px;height:30px;border-radius:50%;border:2px solid var(--red);display:block}
+.dy.ok i{background:var(--red)}
+.dy.td{color:var(--ink);font-weight:800}
+.mark{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--red);background:transparent;color:var(--ink);font-weight:600}
+.mark[aria-pressed=true]{background:var(--red);color:#fff}
+.big{font-size:44px;font-weight:800;line-height:1;color:var(--red)}
+.foot{color:var(--mut);font-size:14px}
+.mat{fill:rgba(0,0,0,.16)}
+.bd,.far{fill:none;stroke:var(--fg);stroke-linecap:round;stroke-linejoin:round}
+.far{stroke:var(--far)}
+.fl{fill:var(--fg)}
+.hd{fill:var(--fg)}
+.db{fill:#221a18}.db2{fill:#7a6a65}
+.ghost{opacity:.32}
+@media(max-width:860px){.groups,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.pl{grid-template-columns:minmax(0,1fr)}.stage{max-width:min(440px,42vh)}.timer{width:112px;height:112px}.tv b{font-size:30px}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <h1>ورزش ۱۵ دقیقه‌ای در خانه</h1>
+  <p class="sub">۱۸ حرکت در سه بخش: گرم کردن، تمرین با دمبل و کشش. فقط یک جفت دمبل و یک زیرانداز لازم است. دکمهٔ شروع را بزنید و همراه تصویر متحرک حرکت کنید.</p>
+ </div>
+</header>
+
+<section class="band player" id="player">
+ <div class="wrap pl">
+  <div class="stage"><svg id="big" class="fig" viewBox="0 0 200 200" role="img" aria-label="تصویر متحرک حرکت"></svg><span id="badge" class="badge">گرم کردن</span></div>
+  <div class="info">
+   <p id="phase" class="phase">آماده‌اید؟</p>
+   <h2 id="name">پرش جک</h2>
+   <p id="mus" class="mus"></p>
+   <div class="tw">
+    <div class="timer"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="rt" cx="60" cy="60" r="54"/><circle id="rf" class="rf" cx="60" cy="60" r="54"/></svg><div class="tv"><b id="time" dir="ltr">۰:۴۰</b><span id="unit">ثانیه</span></div></div>
+    <div class="ctl">
+     <button id="go" class="go" type="button">شروع</button>
+     <button id="prev" type="button">قبلی</button>
+     <button id="next" type="button">بعدی</button>
+     <button id="snd" type="button" aria-pressed="true">صدا: روشن</button>
+    </div>
+   </div>
+   <p id="cue" class="cue"></p>
+   <ul id="tips" class="tips"></ul>
+   <p id="hint" class="hint"></p>
+  </div>
+ </div>
+ <div class="wrap prog">
+  <div id="bar" class="bar"></div>
+  <p class="pt"><span>باقی‌مانده: <bdi id="tot" dir="ltr">۱۵:۰۰</bdi></span><span id="cnt">حرکت ۱ از ۱۸</span></p>
+ </div>
+</section>
+
+<section class="band plan">
+ <div class="wrap">
+  <h2>برنامهٔ کامل: ۳ + ۱۰ + ۲ دقیقه</h2>
+  <div id="groups" class="groups"></div>
+ </div>
+</section>
+
+<section class="band notes">
+ <div class="wrap cols">
+  <div>
+   <h3>وزن دمبل را چطور انتخاب کنیم؟</h3>
+   <p>وزنی بگیرید که ۲ تا ۳ تکرار آخر سخت باشد ولی فرم حرکت درست بماند. برای شروع معمولاً ۲ تا ۵ کیلو و برای افراد باتجربه‌تر ۶ تا ۱۲ کیلو مناسب است (تقریبی). برای اسکوات، لانج و ددلیفت وزن بیشتر و برای نشر از جانب وزن سبک‌تر بهتر است.</p>
+  </div>
+  <div>
+   <h3>نکات ایمنی</h3>
+   <ul>
+    <li>گرم کردن را جا نیندازید.</li>
+    <li>درد تیز، سرگیجه یا تنگی نفس: فوراً توقف کنید.</li>
+    <li>اگر بیماری قلبی، فشار خون بالا، بارداری یا آسیب‌دیدگی دارید، اول با داکتر مشورت کنید.</li>
+    <li>روی سطح غیرلغزنده و با کفش ورزشی یا پای برهنه تمرین کنید.</li>
+   </ul>
+  </div>
+  <div>
+   <h3>این هفته</h3>
+   <div id="week" class="week"></div>
+   <p><span id="sum" class="big">۰</span> جلسهٔ انجام‌شده · هدف: ۳ تا ۴ جلسه در هفته، یک روز در میان</p>
+   <p style="margin-top:12px"><button id="mark" class="mark" type="button" aria-pressed="false">ثبت امروز</button></p>
+   <p class="foot" style="margin-top:8px">با پایان تمرین، امروز خودکار ثبت می‌شود. داده‌ها فقط در همین مرورگر ذخیره می‌شوند.</p>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+const R=Math.PI/180,NS='http://www.w3.org/2000/svg',FY=186;
+const LN={t:46,ua:25,fa:23,th:33,sh:33,ft:9};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fa=s=>String(s).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const mmss=v=>{v=Math.max(0,Math.ceil(v));return fa(Math.floor(v/60)+':'+String(v%60).padStart(2,'0'))};
+const $=id=>document.getElementById(id);
+
+// pose helpers: side view (S) and front view (F); every value is an angle in degrees
+const S=o=>{const p={t:0,h:0,a1:0,e1:0,a2:0,e2:0,l1:0,k1:0,l2:0,k2:0,f1:90,f2:90};const sh=k=>k.length==1&&'aelkf'.includes(k);for(const k in o)if(sh(k)){p[k+1]=o[k];p[k+2]=o[k]}for(const k in o)if(!sh(k))p[k]=o[k];return p};
+const F=o=>({a:0,e:0,l:0,k:0,...o});
+
+const G=['گرم کردن','تمرین با دمبل','سرد کردن و کشش'];
+const X=[
+{g:0,n:'پرش جک',m:'تمام بدن و قلب',c:'ریتم تند ولی کنترل‌شده',w:40,r:10,fr:1,d:1100,
+ f:[F({a:8,e:10,l:3,k:3}),F({a:165,e:172,l:16,k:16})],
+ t:['روی پنجهٔ پا نرم فرود بیایید','دست‌ها تا بالای سر و پاها کمی بیشتر از عرض شانه باز','بدون پرش هم می‌شود: هر بار یک پا را به پهلو بگذارید']},
+{g:0,n:'چرخش بازو',m:'شانه‌ها',c:'۱۵ ثانیه رو به جلو، ۱۵ ثانیه رو به عقب',w:30,r:10,d:2200,lin:1,an:'n1',
+ f:[S({a:0,e:0}),S({a:90,e:90}),S({a:180,e:180}),S({a:270,e:270})],
+ t:['بازوها صاف و دایره‌ها بزرگ','شانه‌ها پایین و دور از گوش','آرام شروع کنید و کم‌کم دایره را بزرگ‌تر کنید']},
+{g:0,n:'اسکوات با وزن بدن',m:'ران و باسن',c:'حدود ۱۵ تکرار آرام',w:40,r:10,d:2800,an:'n1',
+ f:[S({a:5,e:12}),S({t:40,a:85,e:85,l:80,k:-25})],
+ t:['پاها به اندازهٔ عرض شانه، پنجه‌ها کمی رو به بیرون','باسن را به عقب ببرید، مثل نشستن روی چوکی','پاشنه‌ها روی زمین و زانوها هم‌جهت با پنجهٔ پا']},
+{g:0,n:'زانو بلند درجا',m:'قلب، شکم و ران',c:'تند یا آهسته، به اندازهٔ توان خود',w:30,r:10,d:900,
+ f:[S({a1:-30,e1:60,a2:50,e2:140,l1:85,k1:5,f1:100}),S({a1:50,e1:140,a2:-30,e2:60,l2:85,k2:5,f2:100})],
+ t:['زانو را تا ارتفاع لگن بالا بیاورید','دست مخالف همراه پا حرکت کند','قد راست و نگاه رو به جلو']},
+
+{g:1,n:'اسکوات گابلت',m:'ران، باسن و شکم',c:'۱۰ تا ۱۵ تکرار',w:45,r:15,d:3200,an:'n1',db:'g',
+ f:[S({a:20,e:160}),S({t:35,a:55,e:195,l:80,k:-25})],
+ t:['یک دمبل را عمودی جلوی سینه با دو دست بگیرید','تا جایی پایین بروید که ران موازی زمین شود','سینه بالا، آرنج‌ها بین زانوها']},
+{g:1,n:'پارو با دمبل (خم)',m:'پشت و جلوبازو',c:'۱۰ تا ۱۲ تکرار',w:45,r:15,d:2800,an:'n1',ax:88,db:'h',
+ f:[S({t:55,h:-10,a:0,e:0,l:30}),S({t:55,h:-10,a:-100,e:-5,l:30})],
+ t:['از لگن خم شوید؛ کمر صاف و زانوها کمی خم','آرنج‌ها را به سمت لگن بالا بکشید','در بالا کتف‌ها را به هم نزدیک کنید و آهسته پایین بیاورید']},
+{g:1,n:'شنا سوئدی',m:'سینه، پشت‌بازو و شانه',c:'هر چند تکرار که با فرم درست بتوانید',w:45,r:15,d:2800,an:'o1',ax:24,
+ f:[S({t:69,a:0,e:0,l:-69,k:-69,f:21}),S({t:82,a:-73,e:42,l:-82,k:-82,f:8})],
+ t:['بدن از سر تا پاشنه یک خط صاف','آرنج‌ها حدود ۴۵ درجه از بدن فاصله داشته باشند','نسخهٔ آسان‌تر: زانوها روی زمین']},
+{g:1,n:'پرس سرشانه با دمبل',m:'شانه و پشت‌بازو',c:'۸ تا ۱۲ تکرار',w:45,r:15,fr:1,d:2800,db:'h',
+ f:[F({a:90,e:180,l:5,k:5}),F({a:165,e:172,l:5,k:5})],
+ t:['دمبل‌ها کنار گوش و آرنج‌ها زیر مچ دست','مستقیم بالا ببرید و آرنج را قفل نکنید','شکم سفت؛ کمر را قوس ندهید']},
+{g:1,n:'لانج معکوس با دمبل',m:'ران، باسن و تعادل',c:'هر تکرار پا را عوض کنید',w:45,r:15,d:3200,an:'n1',ax:122,db:'h',
+ f:[S({a:0,e:0}),S({t:5,a:3,e:3,l1:80,k1:0,l2:-20,k2:-82,f2:55})],
+ t:['یک قدم بلند به عقب بردارید','زانوی جلو بالای مچ پا، زانوی عقب نزدیک زمین','با فشار پاشنهٔ پای جلو برگردید']},
+{g:1,n:'ددلیفت رومانیایی با دمبل',m:'پشت ران، باسن و کمر',c:'۱۰ تا ۱۲ تکرار آهسته',w:45,r:15,d:3600,an:'n1',ax:86,db:'c',
+ f:[S({a:8,e:8,l:5,k:-2}),S({t:65,h:-15,a:-15,e:-15,l:45,k:-8})],
+ t:['زانوها کمی خم و ثابت بمانند','باسن را به عقب هل دهید؛ دمبل‌ها نزدیک پاها پایین بروند','کمر صاف؛ تا کمی پایین‌تر از زانو']},
+{g:1,n:'جلوبازو با دمبل',m:'جلوبازو',c:'۱۰ تا ۱۲ تکرار',w:45,r:15,d:2600,an:'n1',db:'c',
+ f:[S({a:2,e:5}),S({a:-6,e:155})],
+ t:['آرنج‌ها کنار بدن ثابت بمانند','دو ثانیه آهسته پایین بیاورید','بدن را تاب ندهید']},
+{g:1,n:'نشر از جانب با دمبل',m:'سرشانه (بخش کناری)',c:'۱۰ تا ۱۵ تکرار با وزن سبک',w:45,r:15,fr:1,d:2800,db:'c',
+ f:[F({a:10,e:14,l:4,k:4}),F({a:85,e:92,l:4,k:4})],
+ t:['آرنج‌ها کمی خم','تا ارتفاع شانه، نه بالاتر','شانه‌ها را به سمت گوش بالا نکشید']},
+{g:1,n:'پل باسن',m:'باسن، پشت ران و کمر',c:'در بالا یک ثانیه نگه دارید',w:45,r:15,d:3000,an:'n1',ax:150,
+ f:[S({t:-90,a:90,e:90,l:125,k:47}),S({t:-106,h:16,a:90,e:90,l:106,k:40})],
+ t:['پاشنه‌ها نزدیک باسن روی زمین','لگن را بالا ببرید تا شانه، لگن و زانو در یک خط شوند','سخت‌ترش کنید: یک دمبل روی لگن بگذارید']},
+{g:1,n:'پلانک ساعد',m:'شکم، کمر و شانه',c:'۴۵ ثانیه ثابت نگه دارید',w:45,r:15,d:4000,an:'o1',ax:24,
+ f:[S({t:82,a:0,e:90,l:-82,k:-82,f:8}),S({t:81,a:1,e:90,l:-81,k:-81,f:9})],
+ t:['آرنج‌ها دقیقاً زیر شانه‌ها','باسن نه بالا برود نه پایین بیفتد','آرام و منظم نفس بکشید']},
+
+{g:2,n:'کشش پشت ران',m:'پشت ران و کمر',c:'آهسته خم شوید و نگه دارید',w:30,r:0,d:8000,an:'n1',ax:84,
+ f:[S({a:5,e:5}),S({t:110,h:15,a:-30,e:-30,l:15,k:-3}),S({t:110,h:15,a:-30,e:-30,l:15,k:-3}),S({a:5,e:5})],
+ t:['زانوها کمی خم باشد اشکالی ندارد','سر و گردن را رها کنید','فقط تا جایی که کشش حس می‌کنید، نه درد']},
+{g:2,n:'کشش جلوی ران',m:'جلوی ران',c:'۱۵ ثانیه هر پا',w:30,r:0,d:7000,an:'n2',
+ f:[S({a:3,e:5}),S({a1:-10,e1:-11,a2:85,e2:90,l1:-5,k1:-170,f1:-150}),S({a1:-10,e1:-11,a2:85,e2:90,l1:-5,k1:-170,f1:-150}),S({a1:-10,e1:-11,a2:85,e2:90,l1:-5,k1:-170,f1:-150})],
+ t:['مچ پا را بگیرید و پاشنه را به باسن نزدیک کنید','زانوها کنار هم','برای تعادل دست به دیوار بگیرید']},
+{g:2,n:'باز کردن سینه',m:'سینه و جلوی شانه',c:'۵ نفس عمیق',w:30,r:0,d:7000,an:'n1',
+ f:[S({a:3,e:5}),S({t:-6,h:-12,a:-40,e:-35}),S({t:-6,h:-12,a:-40,e:-35}),S({t:-6,h:-12,a:-40,e:-35})],
+ t:['دست‌ها را پشت کمر در هم قفل کنید','سینه را جلو و شانه‌ها را عقب ببرید','گردن را زیاد عقب نبرید']},
+{g:2,n:'حالت کودک',m:'کمر، باسن و شانه',c:'آرام نفس بکشید',w:30,r:0,d:5000,an:'k1',ay:6,ax:78,
+ f:[S({t:108,h:-20,a:82,e:88,l:60,k:-90,f:-90}),S({t:104,h:-18,a:80,e:87,l:60,k:-90,f:-90})],
+ t:['روی پاشنه‌ها بنشینید و به جلو خم شوید','دست‌ها را جلو روی زمین دراز کنید','با هر بازدم کمی بیشتر رها شوید']}
+];
+const DONE={fr:1,d:1400,f:[F({a:145,e:160,l:6,k:6}),F({a:160,e:176,l:6,k:6})]};
+const N=X.length,ST=[];let TOT=0;X.forEach(x=>{ST.push(TOT);TOT+=x.w+x.r});
+
+// --- figure engine ---
+const add=(p,q)=>[p[0]+q[0],p[1]+q[1]];
+const dv=(a,l)=>[Math.sin(a*R)*l,Math.cos(a*R)*l];
+const ad=(a,b)=>((b-a)%360+540)%360-180;
+function at(x,T){const n=x.f.length,u=(T%x.d)/x.d*n,i=Math.floor(u)%n,f=u-Math.floor(u),e=x.lin?f:(1-Math.cos(Math.PI*f))/2,A=x.f[i],B=x.f[(i+1)%n],o={};for(const k in A)o[k]=A[k]+ad(A[k],B[k])*e;return o}
+function joints(p,fr){
+ const J={hip:[0,0]};
+ if(fr){
+  J.hp1=[-7,0];J.hp2=[7,0];J.s1=[-12,-44];J.s2=[12,-44];J.sm=[0,-44];J.nk=[0,-50];J.hd=[0,-61];
+  for(const i of [1,2]){const g=i==1?-1:1;
+   J['e'+i]=add(J['s'+i],dv(g*p.a,LN.ua));J['w'+i]=add(J['e'+i],dv(g*p.e,LN.fa));
+   J['k'+i]=add(J['hp'+i],dv(g*p.l,LN.th));J['n'+i]=add(J['k'+i],dv(g*p.k,LN.sh));J['o'+i]=add(J['n'+i],dv(g*90,5))}
+ }else{
+  J.hp1=J.hp2=J.hip;const s=[Math.sin(p.t*R)*LN.t,-Math.cos(p.t*R)*LN.t],hh=(p.t+p.h)*R;
+  J.s1=J.s2=J.sm=s;J.nk=add(s,[Math.sin(hh)*6,-Math.cos(hh)*6]);J.hd=add(s,[Math.sin(hh)*16,-Math.cos(hh)*16]);
+  for(const i of [1,2]){
+   J['e'+i]=add(s,dv(p['a'+i],LN.ua));J['w'+i]=add(J['e'+i],dv(p['e'+i],LN.fa));
+   J['k'+i]=dv(p['l'+i],LN.th);J['n'+i]=add(J['k'+i],dv(p['k'+i],LN.sh));J['o'+i]=add(J['n'+i],dv(p['f'+i],LN.ft))}
+ }
+ return J;
+}
+const DBH='<rect class="db" x="-9" y="-1.8" width="18" height="3.6" rx="1.5"/><rect class="db" x="-12.5" y="-6.5" width="5.5" height="13" rx="1.6"/><rect class="db" x="7" y="-6.5" width="5.5" height="13" rx="1.6"/>';
+const DB={c:'<circle class="db" r="7.5"/><circle class="db2" r="2.8"/>',h:DBH,v:'<g transform="rotate(90)">'+DBH+'</g>'};
+function mk(tag,a,par){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);par.appendChild(e);return e}
+function layout(x){
+ const L=[],d=x.db&&x.db!=='g'?x.db:0;
+ const arm=(i,c)=>{L.push({t:'p',c,w:8,j:['s'+i,'e'+i,'w'+i]});if(d)L.push({t:'d',s:d,j:['w'+i]})};
+ const leg=(i,c)=>{L.push({t:'p',c,w:11,j:['hp'+i,'k'+i,'n'+i]});L.push({t:'p',c,w:6,j:['n'+i,'o'+i]})};
+ if(x.fr){leg(1,'bd');leg(2,'bd');L.push({t:'g',c:'bd fl',w:9,j:['hp1','hp2','s2','s1']});L.push({t:'p',c:'bd',w:8,j:['sm','nk']});L.push({t:'c',j:['hd']});arm(1,'bd');arm(2,'bd')}
+ else{arm(2,'far');leg(2,'far');L.push({t:'p',c:'bd',w:17,j:['hip','s1']});L.push({t:'p',c:'bd',w:8,j:['s1','nk']});L.push({t:'c',j:['hd']});leg(1,'bd');arm(1,'bd');if(x.db==='g')L.push({t:'d',s:'v',j:['w1']})}
+ return L;
+}
+function build(g,x){g.textContent='';return layout(x).map(q=>{
+ if(q.t==='p'||q.t==='g')q.e=mk(q.t==='p'?'polyline':'polygon',{class:q.c,'stroke-width':q.w},g);
+ else if(q.t==='c')q.e=mk('circle',{class:'hd',r:9.5},g);
+ else{q.e=mk('g',{},g);q.e.innerHTML=DB[q.s]}
+ return q})}
+function place(parts,x,p){
+ const J=joints(p,x.fr);let dx,dy;
+ if(x.an){const a=J[x.an];dx=(x.ax||100)-a[0];dy=FY-(x.ay||5)-a[1]}
+ else{dx=x.ax||100;dy=FY-5-Math.max(J.n1[1],J.n2[1],J.o1[1],J.o2[1])}
+ const P=k=>(J[k][0]+dx).toFixed(1)+','+(J[k][1]+dy).toFixed(1);
+ for(const q of parts){
+  if(q.t==='p'||q.t==='g')q.e.setAttribute('points',q.j.map(P).join(' '));
+  else{const a=(J[q.j[0]][0]+dx).toFixed(1),b=(J[q.j[0]][1]+dy).toFixed(1);
+   if(q.t==='c'){q.e.setAttribute('cx',a);q.e.setAttribute('cy',b)}else q.e.setAttribute('transform','translate('+a+' '+b+')')}
+ }
+}
+const rigs=[];
+function Rig(svg){svg.innerHTML='<rect class="mat" x="6" y="'+FY+'" width="188" height="7" rx="3.5"/>';const r={svg,x:null,parts:[],gp:null,dirty:1};r.gg=RM?mk('g',{class:'ghost'},svg):null;r.g=mk('g',{},svg);rigs.push(r);return r}
+function setX(r,x){if(r.x===x)return;r.x=x;r.parts=build(r.g,x);if(r.gg)r.gp=build(r.gg,x);r.dirty=1}
+function draw(r,T){if(!r.x)return;if(RM){if(!r.dirty)return;place(r.parts,r.x,r.x.f[0]);if(r.gp)place(r.gp,r.x,r.x.f[1%r.x.f.length]);r.dirty=0;return}place(r.parts,r.x,at(r.x,T))}
+
+// --- plan list ---
+const grp=$('groups');
+grp.innerHTML=G.map((name,g)=>{const it=X.map((x,i)=>[x,i]).filter(([x])=>x.g===g);const sec=it.reduce((s,[x])=>s+x.w+x.r,0);
+ return '<div><div class="gh"><h3>'+name+'</h3><span>'+fa(Math.round(sec/60))+' دقیقه</span></div>'+it.map(([x,i])=>'<button class="row" type="button" data-i="'+i+'"><svg class="fig" viewBox="0 0 200 200" aria-hidden="true"></svg><span><b>'+x.n+(x.db?'<em>دمبل</em>':'')+'</b><small>'+fa(x.w)+' ثانیه · '+x.m+'</small></span></button>').join('')+'</div>'}).join('');
+const rows=[...grp.querySelectorAll('.row')];
+rows.forEach(b=>{const i=+b.dataset.i;setX(Rig(b.querySelector('svg')),X[i]);b.addEventListener('click',()=>{jump(i);$('player').scrollIntoView({behavior:RM?'auto':'smooth'})})});
+const big=Rig($('big'));
+$('bar').innerHTML=X.map((x,i)=>'<div class="seg g'+x.g+'" style="flex:'+(x.w+x.r)+' 1 0"><i></i></div>').join('');
+const segs=[...$('bar').querySelectorAll('i')];
+
+// --- workout state ---
+let st={i:0,ph:'idle',left:X[0].w},run=false,snd=true,ac=null,wl=null;
+const hot=window.claude?.hot;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function beep(f,d){if(!snd||!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+async function lock(){try{wl=await navigator.wakeLock?.request('screen')}catch(e){}}
+function phaseLen(){const x=X[st.i];return st.ph==='prep'?5:st.ph==='rest'?x.r:x.w}
+function next(){
+ const x=X[st.i];
+ if(st.ph==='prep'){st.ph='work';st.left=x.w;beep(880,.4)}
+ else if(st.ph==='work'){
+  if(st.i===N-1){finish();return}
+  if(x.r>0){st.ph='rest';st.left=x.r;beep(440,.35)}
+  else{st.i++;st.ph='work';st.left=X[st.i].w;beep(880,.4)}
+ }else if(st.ph==='rest'){st.i++;st.ph='work';st.left=X[st.i].w;beep(880,.4)}
+ render();
+}
+function finish(){st.ph='done';st.left=0;run=false;beep(660,.2);setTimeout(()=>beep(880,.2),220);setTimeout(()=>beep(1100,.45),440);
+ const a=days(),k=dk(new Date());if(!a.includes(k)){a.push(k);saveDays(a)}week();render();try{wl?.release()}catch(e){}}
+function jump(i){if(st.ph==='done'){st.ph='idle';run=false}st.i=Math.max(0,Math.min(N-1,i));if(st.ph!=='idle')st.ph='work';st.left=X[st.i].w;render()}
+function render(){
+ const x=X[st.i],rest=st.ph==='rest',done=st.ph==='done',show=done?null:rest?X[st.i+1]:x;
+ setX(big,show||DONE);
+ $('badge').textContent=done?'پایان':rest?'استراحت':G[show.g];
+ const pz=!run&&st.ph!=='idle'&&!done?' · متوقف':'';
+ $('phase').textContent=(done?'آفرین!':st.ph==='idle'?'آماده‌اید؟ اولین حرکت:':st.ph==='prep'?'آماده شوید…':rest?'استراحت · حرکت بعدی':G[x.g])+pz;
+ $('name').textContent=done?'تمرین ۱۵ دقیقه‌ای تمام شد':show.n;
+ $('mus').textContent=done?'بدن شما گرم، قوی‌تر و منعطف‌تر شد.':'عضلات: '+show.m;
+ $('cue').textContent=done?'':show.c;
+ $('tips').innerHTML=(done?['آب بنوشید و چند نفس عمیق بکشید','۳ تا ۴ بار در هفته تکرار کنید','وقتی آسان شد، وزن دمبل را کمی بیشتر کنید']:show.t).map(t=>'<li>'+t+'</li>').join('');
+ $('hint').textContent=rest&&show.db&&!x.db?'دمبل‌ها را آماده کنید':rest&&show.g===2&&x.g===1?'دمبل‌ها را کنار بگذارید':'';
+ $('unit').textContent=done?'انجام شد':st.ph==='prep'?'آماده':rest?'استراحت':'ثانیه';
+ $('go').textContent=done?'دوباره از اول':st.ph==='idle'?'شروع':run?'توقف':'ادامه';
+ $('cnt').textContent=done?'همهٔ ۱۸ حرکت انجام شد':'حرکت '+fa(st.i+1)+' از '+fa(N);
+ $('big').setAttribute('aria-label','تصویر متحرک: '+(show?show.n:'پایان تمرین'));
+ rows.forEach((b,i)=>b.classList.toggle('on',!done&&i===st.i));
+ clock(true);
+}
+let lastSec=-1;
+function clock(force){
+ const sec=Math.ceil(st.left);
+ if(force||sec!==lastSec){lastSec=sec;$('time').textContent=st.ph==='done'?'✓':mmss(st.left)}
+ const L=phaseLen();$('rf').style.strokeDashoffset=st.ph==='done'?0:339.3*(1-Math.max(0,st.left)/(L||1));
+ const x=X[st.i];let el=st.ph==='done'?TOT:ST[st.i]+(st.ph==='work'?x.w-st.left:st.ph==='rest'?x.w+x.r-st.left:0);
+ $('tot').textContent=mmss(TOT-el);
+ segs.forEach((s,i)=>{const a=ST[i],b=X[i].w+X[i].r;s.style.width=Math.max(0,Math.min(1,(el-a)/b))*100+'%'});
+}
+let tl=performance.now();
+setInterval(()=>{const now=performance.now(),dt=(now-tl)/1000;tl=now;
+ if(!run||!['prep','work','rest'].includes(st.ph))return;
+ const b=Math.ceil(st.left);st.left-=dt;const a=Math.ceil(st.left);
+ if(a<b&&a>0&&a<=3)beep(660,.12);
+ let guard=0;while(run&&st.left<=0&&st.ph!=='done'&&guard++<40){const over=-st.left;next();if(st.ph!=='done')st.left-=over}
+ clock();
+},200);
+$('go').addEventListener('click',()=>{audio();
+ if(st.ph==='done'){st={i:0,ph:'idle',left:X[0].w};run=false}
+ else if(st.ph==='idle'){st.ph='prep';st.left=5;run=true;lock();beep(660,.12)}
+ else{run=!run;if(run)lock()}
+ tl=performance.now();render()});
+$('prev').addEventListener('click',()=>jump(st.ph==='rest'?st.i:st.i-1));
+$('next').addEventListener('click',()=>jump(st.i+1));
+$('snd').addEventListener('click',()=>{snd=!snd;audio();$('snd').setAttribute('aria-pressed',snd);$('snd').textContent='صدا: '+(snd?'روشن':'خاموش')});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&run)lock()});
+
+// --- weekly tracker (this browser only) ---
+const KEY='w15-days',WD=['ش','ی','د','س','چ','پ','ج'];
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function days(){try{const a=JSON.parse(localStorage.getItem(KEY));return Array.isArray(a)?a.filter(s=>typeof s==='string'):[]}catch(e){return []}}
+function saveDays(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
+function week(){const a=new Set(days()),t=new Date(),s=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+1)%7)),tk=dk(t);let h='';
+ for(let k=0;k<7;k++){const d=new Date(s.getFullYear(),s.getMonth(),s.getDate()+k),key=dk(d);h+='<span class="dy'+(a.has(key)?' ok':'')+(key===tk?' td':'')+'"><i></i>'+WD[k]+'</span>'}
+ $('week').innerHTML=h;$('sum').textContent=fa(a.size);const on=a.has(tk);$('mark').setAttribute('aria-pressed',on);$('mark').textContent=on?'امروز ثبت شد':'ثبت امروز'}
+$('mark').addEventListener('click',()=>{const k=dk(new Date());let a=days();a=a.includes(k)?a.filter(s=>s!==k):[...a,k];saveDays(a);week()});
+week();
+
+// --- animation loop ---
+function loop(T){for(const r of rigs)draw(r,T);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+// --- keep place across page updates ---
+hot?.snapshot?.(()=>({i:st.i,ph:st.ph,left:st.left,snd}));
+function start(d){
+ if(d&&Number.isInteger(d.i)&&d.i>=0&&d.i<N&&['idle','prep','work','rest','done'].includes(d.ph)){st={i:d.i,ph:d.ph,left:Number.isFinite(d.left)?d.left:X[d.i].w};if(st.ph==='rest'&&st.i>=N-1)st.ph='work'}
+ if(d&&typeof d.snd==='boolean'){snd=d.snd;$('snd').setAttribute('aria-pressed',snd);$('snd').textContent='صدا: '+(snd?'روشن':'خاموش')}
+ render();
+}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
