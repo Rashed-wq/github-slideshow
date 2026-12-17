@@ -1,4 +1,4 @@
-// معلم هوشمند «ماشا»: آنلاین با Claude، آفلاین با تمرین‌های از پیش آماده
+// معلم هوشمند «ماشا»: آنلاین با Claude / OpenAI / Gemini / سرور اختصاصی، آفلاین با تمرین‌های از پیش آماده
 import { store } from './store.js';
 import { LESSONS, lessonById } from './data.js';
 import { similarity, norm } from './speech.js';
@@ -16,7 +16,33 @@ export const MODELS = [
   { id: 'claude-haiku-5-5', name: 'Claude Haiku 5.5 (سریع و ارزان / fast & cheap)' },
 ];
 
-export const isOnline = () => !!store.state.settings.apiKey && navigator.onLine;
+// ارائه‌دهنده‌های هوش مصنوعی آنلاین
+export const PROVIDERS = [
+  { id: 'anthropic', name: 'Anthropic Claude', keyField: 'apiKey', ph: 'sk-ant-...' },
+  { id: 'openai', name: 'OpenAI (ChatGPT)', keyField: 'openaiKey', ph: 'sk-...', modelField: 'openaiModel' },
+  { id: 'gemini', name: 'Google Gemini', keyField: 'geminiKey', ph: 'AIza...', modelField: 'geminiModel' },
+  { id: 'custom', name: 'Custom backend (OpenAI-compatible)', keyField: 'customKey', ph: 'optional', modelField: 'customModel' },
+];
+export const providerInfo = () => PROVIDERS.find((p) => p.id === store.state.settings.provider) || PROVIDERS[0];
+export function providerReady() {
+  const s = store.state.settings, p = providerInfo();
+  return p.id === 'custom' ? !!s.customUrl : !!s[p.keyField];
+}
+export const isOnline = () => providerReady() && navigator.onLine;
+
+// سناریوهای نقش‌آفرینی آنلاین
+export const SCENARIOS = [
+  { id: 'cafe', ic: '☕', t: ['کافه', 'Café'], d: 'At a café in Moscow. You are a friendly waiter/waitress (официант). The learner orders drinks and food, asks about the menu, special wishes, and finally asks for the bill and pays.' },
+  { id: 'airport', ic: '✈️', t: ['فرودگاه', 'Airport'], d: 'At Sheremetyevo airport. Play several roles in turn: check-in agent, passport control officer, then lost-baggage desk. The learner checks in, answers border questions (purpose of visit, length of stay) and reports a lost suitcase.' },
+  { id: 'shopping', ic: '🛍️', t: ['خرید', 'Shopping'], d: 'In a clothes shop and then at a market. You are the shop assistant / market seller. The learner asks for sizes, colours, tries things on, asks prices, bargains politely and pays by card or cash.' },
+  { id: 'friends', ic: '🤝', t: ['دوست‌یابی', 'Making friends'], d: 'At a friend\'s birthday party in Saint Petersburg. You are a curious, friendly Russian of the learner\'s age. Get to know each other: names, where from, work, hobbies, music, food; finally exchange contacts and plan to meet again.' },
+  { id: 'hotel', ic: '🏨', t: ['هتل', 'Hotel'], d: 'At a hotel reception. You are the receptionist. The learner checks in, asks about breakfast, Wi-Fi and the room, reports a problem in the room and checks out.' },
+  { id: 'taxi', ic: '🚕', t: ['تاکسی و مسیر', 'Taxi & directions'], d: 'First you are a taxi driver, then a passer-by on the street. The learner gives the address, chats briefly, pays, then asks for directions to the metro and a pharmacy.' },
+  { id: 'doctor', ic: '🩺', t: ['پزشک و داروخانه', 'Doctor & pharmacy'], d: 'At a clinic and a pharmacy. You are the doctor, then the pharmacist. The learner describes symptoms, answers questions and buys medicine.' },
+  { id: 'business', ic: '💼', t: ['جلسه کاری', 'Business meeting'], d: 'A business meeting with a Russian supplier. You are the sales manager. The learner introduces their company, discusses prices, quantities, delivery dates and payment terms, and negotiates a discount.' },
+  { id: 'lesson', ic: '📘', t: ['سناریوی درس امروز', 'Today\'s lesson scenario'], d: null },
+];
+export const scenarioById = (id) => SCENARIOS.find((x) => x.id === id) || SCENARIOS[0];
 
 function currentLesson() {
   const done = LESSONS.filter((l) => store.isDone(l.id));
@@ -49,7 +75,10 @@ function modeInstruction(mode) {
   const l = next;
   switch (mode) {
     case 'lesson': return `MODE: Lesson practice for Day ${l.id} "${l.t[1]}". Drill its words (${l.w.map((w) => w[0]).join(', ')}) and phrases (${l.p.map((p) => p[0]).join(' | ')}) and its grammar point (${l.gr.t[1]}). Ask the learner to produce sentences; correct them.`;
-    case 'role': return `MODE: Role-play. Scenario: ${l.rp[1]} Stay in character (speak Russian as the character), but after each learner turn add one short line of help/correction in the explanation language.`;
+    case 'role': {
+      const sc = scenarioById(store.state.tutor.scenario);
+      return `MODE: Role-play. Scenario: ${sc.d || l.rp[1]} Open the scene yourself with your first line in character. Stay in character (speak Russian as the character, at the learner's level), but after each learner turn add one short line of help/correction in the explanation language. If the learner is stuck, suggest 2 possible replies. When the scene ends naturally, give a short score (e.g. 8/10) with 2 tips and offer another scene.`;
+    }
     case 'quiz': return 'MODE: Oral quiz. Ask one short question at a time about words and grammar from completed lessons (and the current one). Keep score out loud (e.g. 3/4) and give the correct answer when wrong.';
     case 'correct': return 'MODE: Correction. The learner sends Russian sentences. For each: show the corrected sentence, explain mistakes briefly, then give one similar sentence to practise.';
     default: return 'MODE: Free conversation. Chat naturally about the learner\'s life, work and plans at their level; steer toward speaking practice.';
@@ -98,14 +127,14 @@ export function extractNote(text) {
   return text.replace(/<note>[\s\S]*?<\/note>/g, '').trim();
 }
 
-export async function askOnline(mode, onText) {
+async function askAnthropic(system, messages, onText) {
   const s = store.state.settings;
   const { Anthropic, client } = await getClient(s.apiKey);
   const params = {
     model: s.model || 'claude-opus-5-5',
     max_tokens: 4096,
-    system: systemPrompt(mode),
-    messages: apiMessages(),
+    system,
+    messages,
     output_config: { effort: 'low' },
   };
   // جایگزین خودکار اگر مدل از پاسخ امتناع کند (برای Opus و Sonnet)
@@ -123,6 +152,107 @@ export async function askOnline(mode, onText) {
     if (e instanceof Anthropic.APIConnectionError) return { error: 'offline' };
     if (e instanceof Anthropic.APIError) return { error: 'generic', detail: e.message };
     return { error: 'generic', detail: String(e.message || e) };
+  }
+}
+
+// خواندن جریان SSE و فرستادن هر رویداد JSON به cb
+async function readSSE(res, cb) {
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).trim();
+      buf = buf.slice(i + 1);
+      if (!line.startsWith('data:')) continue;
+      const data = line.slice(5).trim();
+      if (!data || data === '[DONE]') continue;
+      try { cb(JSON.parse(data)); } catch { /* تکه ناقص */ }
+    }
+  }
+}
+
+function httpError(res, body) {
+  if (res.status === 401 || res.status === 403) return { error: 'key' };
+  if (res.status === 429) return { error: 'rate' };
+  let detail = `HTTP ${res.status}`;
+  try { const j = JSON.parse(body); detail += ` ${j.error?.message || j.message || ''}`; } catch { if (body) detail += ` ${body.slice(0, 160)}`; }
+  return { error: 'generic', detail };
+}
+const netError = (e) => (navigator.onLine ? { error: 'generic', detail: `${e.message || e} (network/CORS)` } : { error: 'offline' });
+
+// OpenAI و هر سرور سازگار با OpenAI (سرور اختصاصی، OpenRouter، LiteLLM، Ollama …)
+async function askOpenAICompatible(base, key, model, system, messages, onText) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (key) headers.Authorization = `Bearer ${key}`;
+  let res;
+  try {
+    res = await fetch(`${base.replace(/\/+$/, '')}/chat/completions`, {
+      method: 'POST', headers,
+      body: JSON.stringify({ model, stream: true, messages: [{ role: 'system', content: system }, ...messages] }),
+    });
+  } catch (e) { return netError(e); }
+  if (!res.ok) return httpError(res, await res.text().catch(() => ''));
+  let text = '', finish = '';
+  try {
+    if ((res.headers.get('content-type') || '').includes('application/json')) {
+      const j = await res.json();
+      text = j.choices?.[0]?.message?.content ?? j.text ?? '';
+      finish = j.choices?.[0]?.finish_reason || '';
+      onText(text);
+    } else {
+      await readSSE(res, (j) => {
+        const d = j.choices?.[0]?.delta?.content;
+        if (d) { text += d; onText(text); }
+        if (j.choices?.[0]?.finish_reason) finish = j.choices[0].finish_reason;
+      });
+    }
+  } catch (e) { return netError(e); }
+  if (finish === 'content_filter' && !text) return { refusal: true, text };
+  return { text };
+}
+
+async function askGemini(key, model, system, messages, onText) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model || 'gemini-2.5-flash')}:streamGenerateContent?alt=sse`;
+  let res;
+  try {
+    res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: messages.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+        generationConfig: { maxOutputTokens: 4096, temperature: 0.8 },
+      }),
+    });
+  } catch (e) { return netError(e); }
+  if (!res.ok) return res.status === 400 && /API key/i.test(await res.clone().text()) ? { error: 'key' } : httpError(res, await res.text().catch(() => ''));
+  let text = '', blocked = false;
+  try {
+    await readSSE(res, (j) => {
+      const c = j.candidates?.[0];
+      const d = (c?.content?.parts || []).map((p) => p.text || '').join('');
+      if (d) { text += d; onText(text); }
+      if (['SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST'].includes(c?.finishReason) || j.promptFeedback?.blockReason) blocked = true;
+    });
+  } catch (e) { return netError(e); }
+  if (blocked && !text) return { refusal: true, text };
+  return { text };
+}
+
+export async function askOnline(mode, onText) {
+  const s = store.state.settings;
+  const system = systemPrompt(mode);
+  const messages = apiMessages();
+  switch (providerInfo().id) {
+    case 'openai': return askOpenAICompatible('https://api.openai.com/v1', s.openaiKey, s.openaiModel || 'gpt-4o-mini', system, messages, onText);
+    case 'gemini': return askGemini(s.geminiKey, s.geminiModel, system, messages, onText);
+    case 'custom': return askOpenAICompatible(s.customUrl, s.customKey, s.customModel || 'default', system, messages, onText);
+    default: return askAnthropic(system, messages, onText);
   }
 }
 

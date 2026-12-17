@@ -255,3 +255,45 @@ body.chatmode { padding-bottom: 0; }
 @keyframes pulse { 50% { transform: scale(1.1); } }
 @keyframes rec { 0% { box-shadow: 0 0 0 0 rgba(236, 72, 153, .6); } 100% { box-shadow: 0 0 0 22px rgba(236, 72, 153, 0); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ——— حالت آنلاین ——— */
+.card.online { padding: 12px 14px; background: linear-gradient(135deg, color-mix(in srgb, var(--blue) 14%, var(--card)), color-mix(in srgb, var(--primary) 12%, var(--card))); }
+.card.online.nonet { background: color-mix(in srgb, var(--yellow) 18%, var(--card)); }
+.ohead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; } .ohead small { color: var(--muted); font-size: .8rem; }
+.ostats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ostat { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 14px; background: var(--card); border: 2px solid var(--line); color: var(--muted); text-align: center; }
+.ostat span { font-size: 1.4rem; filter: grayscale(1); opacity: .6; } .ostat small { font-size: .72rem; line-height: 1.3; } .ostat b { font-size: .75rem; }
+.ostat.on { border-color: var(--ok); color: var(--text); } .ostat.on span { filter: none; opacity: 1; } .ostat.on b { color: var(--ok); }
+.settings .status { display: block; margin-top: 8px; font-weight: 700; } .settings .status.on { color: var(--ok); } .settings .status.off { color: var(--muted); }
+.modes.scen { padding-top: 0; align-items: center; } .modes.scen small { flex: none; color: var(--muted); font-weight: 700; }
+.modes.scen .chipbtn.on { background: var(--pink); border-color: var(--pink); }
+.guide summary { cursor: pointer; font-weight: 700; color: var(--primary); margin: 6px 0; }
+.guide pre { background: var(--bg); border-radius: 12px; padding: 10px; font-size: .75rem; overflow-x: auto; white-space: pre; text-align: left; }
+
+/* ——— کلمات امروز ——— */
+.card.wod { background: linear-gradient(135deg, color-mix(in srgb, var(--yellow) 22%, var(--card)), color-mix(in srgb, var(--orange) 14%, var(--card))); }
+.wodlist { display: grid; gap: 6px; margin: 8px 0 10px; }
+.woditem { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; background: var(--card); border-radius: 14px; padding: 8px 12px; cursor: pointer; border: 1px solid var(--line); transition: transform .1s; }
+.woditem:active { transform: scale(.98); } .woditem .ru { font-weight: 800; font-size: 1.1rem; } .woditem .mean { margin-inline-start: auto; }
+.wod .row { display: flex; gap: 8px; } .wod .row .btn { flex: 1; }
+
+/* ——— بازی‌ها ——— */
+.games { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.game { font: inherit; border: 0; cursor: pointer; border-radius: var(--r); padding: 14px 10px; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; transition: transform .08s, box-shadow .08s; }
+.game span { font-size: 2rem; } .game small { opacity: .9; font-size: .75rem; }
+.game.g1 { background: linear-gradient(135deg, #8b5cf6, #ec4899); box-shadow: 0 5px 0 #6d28d9; }
+.game.g2 { background: linear-gradient(135deg, #f97316, #facc15); box-shadow: 0 5px 0 #c2410c; }
+.game:active { transform: translateY(4px); box-shadow: 0 1px 0 transparent; }
+.match { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.mcol { display: flex; flex-direction: column; gap: 8px; }
+.mcard { font: inherit; font-weight: 700; min-height: 54px; padding: 8px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); color: var(--text); box-shadow: 0 4px 0 var(--line); cursor: pointer; transition: transform .15s, opacity .3s; }
+.mcard.sel { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, var(--card)); }
+.mcard.gone { opacity: 0; transform: scale(.8); pointer-events: none; }
+.mcard.shake { border-color: var(--bad); animation: shake .4s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.speedq { margin: 14px 0; padding: 26px 14px; transition: background .2s; } .speedq .eq { color: var(--muted); font-size: 1.4rem; margin: 6px 0; } .speedm { font-size: 1.3rem; font-weight: 800; }
+.speedq.good { animation: flashok .5s; } .speedq.bad { animation: flashbad .5s; }
+@keyframes flashok { 30% { background: color-mix(in srgb, var(--ok) 30%, var(--card)); } }
+@keyframes flashbad { 30% { background: color-mix(in srgb, var(--bad) 30%, var(--card)); } }
+.speedscore { font-weight: 800; font-size: 1.1rem; }
+.gamebox .grade { display: flex; margin-top: 8px; }

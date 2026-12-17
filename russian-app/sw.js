@@ -1,5 +1,5 @@
-// کار آفلاین: همه فایل‌های برنامه ذخیره می‌شوند
-const CACHE = 'rusyar-v1';
+// کار آفلاین: همه فایل‌های برنامه ذخیره می‌شوند (درخواست‌های آنلاین به سرویس‌های دیگر دست نمی‌خورند)
+const CACHE = 'rusyar-v2';
 const FILES = [
   './',
   'css/app.css',
@@ -7,12 +7,14 @@ const FILES = [
   'icons/icon-180.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
+  'icons/icon.ico',
   'icons/icon.svg',
   'icons/maskable-512.png',
   'icons/maskable.svg',
   'index.html',
   'js/app.js',
   'js/data.js',
+  'js/games.js',
   'js/data/alphabet.js',
   'js/data/lessons1.js',
   'js/data/lessons2.js',
@@ -21,6 +23,7 @@ const FILES = [
   'js/quiz.js',
   'js/speech.js',
   'js/store.js',
+  'js/sync.js',
   'js/tutor.js',
   'js/ui.js',
   'js/lib/anthropic.mjs',
@@ -28,7 +31,7 @@ const FILES = [
 ];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))); });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('rusyar-v') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('message', (e) => { if (e.data === 'skip') self.skipWaiting(); });
 self.addEventListener('fetch', (e) => {

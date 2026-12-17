@@ -29,3 +29,6 @@ If Err.Number <> 0 Then
   sh.Run "chrome" & args, 1, False
   If Err.Number <> 0 Then sh.Run url, 1, False
 End If
+On Error GoTo 0
+' online: check GitHub for a newer version in the background (applied on next start)
+sh.Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File """ & d & "\update.ps1""", 0, False

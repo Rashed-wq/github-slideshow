@@ -2,9 +2,12 @@ import { store } from './store.js';
 import { t, tr, isFa, num } from './i18n.js';
 import { LESSONS, LEVELS, ALPHABET, ALL_WORDS, ALL_PHRASES, lessonById } from './data.js';
 import { esc, ru, pron, meaning, sayBtn, toast, confetti, $, $$, pick } from './ui.js';
-import { speak, speakSequence, speakRussianParts, listen, sttAvailable, bestMatch, ruVoices, hasRuVoice, stopSpeaking, stopListening } from './speech.js';
+import { speak, speakSequence, speakRussianParts, listen, sttAvailable, bestMatch, ruVoices, hasRuVoice, stopSpeaking, stopListening, TTS_VOICES, onlineTtsReady, prefetchAudio, audioCacheCount } from './speech.js';
 import { buildLessonQuiz, buildWordsQuiz, buildPlacement, runQuiz, PLACEMENT_LESSONS } from './quiz.js';
-import { askOnline, isOnline, extractNote, offline, MODELS } from './tutor.js';
+import { askOnline, isOnline, extractNote, offline, MODELS, PROVIDERS, providerInfo, providerReady, SCENARIOS, scenarioById } from './tutor.js';
+import { matchGame, speedGame, wordsOfDay } from './games.js';
+import { SYNC_PROVIDERS, SUPABASE_SQL, FIREBASE_RULES, newSyncCode, syncConfigured, syncNow, syncState, startAutoSync } from './sync.js';
+import { todayStr } from './store.js';
 
 store.load();
 const view = $('#view');
@@ -92,9 +95,31 @@ function homeView() {
     <div><small>${t('continue')} · ${t('day')} ${num(nl.id)}</small><b>${esc(tr(nl.t))}</b><small>${esc(tr(nl.goal))}</small></div>
     <span class="btn primary">${t('start')}</span>
   </a>
+  ${onlineCard()}
+  ${wodCard()}
   ${placementCard}
   ${levels}
   ${store.doneCount() === 30 ? certificate() : ''}`;
+}
+
+// وضعیت حالت آنلاین
+function onlineCard() {
+  const net = navigator.onLine;
+  const s = store.state.settings;
+  const chip = (ic, label, on, href) => `<a class="ostat ${on ? 'on' : ''}" href="${href}"><span>${ic}</span><small>${label}</small><b>${on ? t('on') : t('off')}</b></a>`;
+  return `<section class="card online ${net ? '' : 'nonet'}"><div class="ohead"><b>${net ? '🌐' : '📴'} ${t('onlineStatus')}</b><small>${net ? '' : t('netNone')}</small></div>
+    <div class="ostats">${chip('🤖', `${t('aiOn')} · ${esc(providerInfo().name.split(' ')[0])}`, isOnline(), '#/tutor')}${chip('☁️', t('syncOn'), net && syncConfigured(), '#/profile')}${chip('🔊', t('hqVoice'), net && s.ttsEngine !== 'device' && onlineTtsReady(), '#/profile')}</div></section>`;
+}
+
+// کلمات امروز
+const unlockedIds = () => { const n = nextLesson().id; return LESSONS.filter((l) => l.id <= n || store.isDone(l.id)).map((l) => l.id); };
+const todaysWords = () => wordsOfDay(ALL_WORDS, unlockedIds(), todayStr());
+function wodCard() {
+  const ws = todaysWords();
+  if (!ws.length) return '';
+  return `<section class="card wod"><h3>🌟 ${t('wordsOfDay')}</h3>
+    <div class="wodlist">${ws.map((w) => `<div class="woditem" data-say="${esc(w.ru)}">${ru(w.ru)}${pron(w.ru, w.pr)}${meaning(w.fa, w.en)}</div>`).join('')}</div>
+    <div class="row"><button class="btn ghost" data-act="wodadd">➕ ${t('addReview')}</button><button class="btn primary" data-act="wodquiz">🎯 ${t('practice')}</button></div></section>`;
 }
 
 function certificate() {
@@ -195,6 +220,9 @@ function reviewView() {
       ${due.length ? `<button class="btn primary big" data-act="flash">${t('startReview')}</button>` : ''}
     </section>
     ${learned >= 4 ? `<section class="card center"><p>${num(learned)} ${t('wordsLearned')}</p><button class="btn ghost" data-act="practiceall">🎯 ${t('practiceAll')}</button></section>` : ''}
+    <section class="card"><h3>🎮 ${t('games')}</h3><div class="games">
+      <button class="game g1" data-act="gmatch"><span>🧩</span><b>${t('gameMatch')}</b><small>${t('gameMatchHelp')}</small></button>
+      <button class="game g2" data-act="gspeed"><span>⚡</span><b>${t('gameSpeed')}</b><small>${t('gameSpeedHelp')}</small></button></div></section>
     <section class="card"><h3>📦 ${isFa() ? 'جعبه‌های مرور' : 'Review boxes'}</h3><div class="boxes">${[0, 1, 2, 3, 4, 5].map((b) => `<div><b>${num(Object.values(store.state.srs).filter((c) => (b === 5 ? c.b >= 5 : c.b === b)).length)}</b><small>${b === 0 ? (isFa() ? 'جدید' : 'new') : `${t('levelWord')} ${num(b)}${b === 5 ? '+' : ''}`}</small></div>`).join('')}</div>
     <p class="hint">${isFa() ? 'کلماتی که بلدید دیرتر و کلماتی که فراموش می‌کنید زودتر تکرار می‌شوند (سیستم لایتنر).' : 'Known words come back later, forgotten ones sooner (Leitner system).'}</p></section>`;
 }
@@ -221,6 +249,41 @@ function flashSession() {
     $$('[data-g]').forEach((b) => (b.onclick = () => { store.srsGrade(w.ru, b.dataset.g === '1'); i++; draw(); }));
   };
   draw();
+}
+
+// واژه‌های بازی: کلمات یادگرفته، یا کلمات درس‌های بازشده
+function gameWords() {
+  const keys = new Set(Object.keys(store.state.srs));
+  const learned = ALL_WORDS.filter((w) => keys.has(w.ru));
+  return learned.length >= 10 ? learned : ALL_WORDS.filter((w) => unlockedIds().includes(w.lesson));
+}
+function startGame(fn) {
+  view.innerHTML = '<div class="quiz gamebox"></div>';
+  document.body.classList.add('focus');
+  fn($('.gamebox'), gameWords(), (r) => {
+    document.body.classList.remove('focus');
+    if (!r) return render();
+    gainXP(r.xp);
+    if (r.xp >= 15) confetti();
+    view.innerHTML = `<div class="result pass"><div class="bigic">🏆</div><h2>${esc(r.title)}</h2><p class="msg">${r.line}</p><p>+${num(r.xp)} ⭐</p>
+      <button class="btn primary wide" data-act="${fn === matchGame ? 'gmatch' : 'gspeed'}">🔁 ${t('playAgain')}</button><a class="btn ghost wide" href="#/review">${t('back')}</a></div>`;
+  });
+}
+
+function wodQuiz() {
+  const ws = todaysWords();
+  store.srsAdd(ws);
+  view.innerHTML = '<div class="quiz"></div>';
+  document.body.classList.add('focus');
+  runQuiz($('.quiz'), buildWordsQuiz(ws, 5), {
+    xpPer: 5,
+    onDone: (r) => {
+      document.body.classList.remove('focus');
+      if (!r) return render();
+      gainXP(r.xp);
+      view.innerHTML = `<div class="result pass"><div class="bigic">🌟</div><h2>${num(Math.round(r.score * 100))}%</h2><p>+${num(r.xp)} ⭐</p><a class="btn primary wide" href="#/">${t('backHome')}</a></div>`;
+    },
+  });
 }
 
 function practiceAll() {
@@ -316,6 +379,13 @@ function grammarRefView() {
 let deferredInstall = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; });
 
+function syncStatusText() {
+  const s = store.state.settings;
+  if (syncState.busy) return '⏳ …';
+  const when = s.lastSync ? new Date(s.lastSync).toLocaleString(isFa() ? 'fa-IR' : 'en-GB') : t('never');
+  return `${t('lastSync')} ${when}${syncState.error ? ` · ⚠️ ${esc(syncState.error)}` : ''}`;
+}
+
 function profileView() {
   const s = store.state, st = s.stats;
   const acc = st.answered ? Math.round((100 * st.correct) / st.answered) : 0;
@@ -342,20 +412,44 @@ function profileView() {
     <label>${t('speechRate')} <output>${s.settings.rate}</output><input type="range" min="0.5" max="1.3" step="0.05" value="${s.settings.rate}" data-set="rate"></label>
     <label>${t('voice')}<select data-set="voice">${opt('', s.settings.voice, t('voiceAuto'))}${voices.map((v) => opt(v.voiceURI, s.settings.voice, `${v.name} (${v.lang})`)).join('')}</select></label>
     ${hasRuVoice() ? '' : `<p class="warn">${t('noVoice')}</p>`}
+    <label>${t('ttsEngine')}<select data-set="ttsEngine">${opt('device', s.settings.ttsEngine, t('ttsDevice'))}${opt('openai', s.settings.ttsEngine, t('ttsOpenai'))}${opt('google', s.settings.ttsEngine, t('ttsGoogle'))}</select></label>
+    ${s.settings.ttsEngine !== 'device' ? `<label>${t('onlineVoice')}<select data-set="ttsVoice">${TTS_VOICES[s.settings.ttsEngine].map((v) => opt(v, s.settings.ttsVoice || TTS_VOICES[s.settings.ttsEngine][0], v)).join('')}</select></label>` : ''}
+    ${s.settings.ttsEngine === 'google' ? `<label>${t('googleTtsKey')}<input type="password" autocomplete="off" dir="ltr" placeholder="AIza..." value="${esc(s.settings.googleTtsKey)}" data-sk="googleTtsKey"></label><button class="btn ghost" data-act="savekey">${t('save')}</button>` : ''}
+    ${s.settings.ttsEngine !== 'device' ? `<p class="hint">${t('ttsHelp')}</p><p class="hint" data-audiocount>${t('audioSaved')} …</p><button class="btn ghost" data-act="dlaudio">⬇️ ${t('dlAudio')}</button>` : ''}
     <button class="btn ghost" data-say="Здравствуйте! Меня зовут Маша. Давайте говорить по-русски!">🔊 ${t('testVoice')}</button>
   </section>
   <section class="card settings"><h3>🤖 ${t('aiSection')}</h3>
     <p class="hint">${t('apiKeyHelp')}</p>
-    <label>${t('apiKey')}<input type="password" autocomplete="off" dir="ltr" placeholder="sk-ant-..." value="${esc(s.settings.apiKey)}" data-key></label>
-    <label>${t('model')}<select data-set="model">${MODELS.map((m) => opt(m.id, s.settings.model, m.name)).join('')}</select></label>
+    <label>${t('provider')}<select data-set="provider">${PROVIDERS.map((p) => opt(p.id, s.settings.provider, p.name)).join('')}</select></label>
+    ${(() => {
+      const p = providerInfo();
+      const key = `<label>${t('apiKey')}<input type="password" autocomplete="off" dir="ltr" placeholder="${p.ph}" value="${esc(s.settings[p.keyField])}" data-sk="${p.keyField}"></label>`;
+      if (p.id === 'anthropic') return `${key}<label>${t('model')}<select data-set="model">${MODELS.map((m) => opt(m.id, s.settings.model, m.name)).join('')}</select></label>`;
+      const url = p.id === 'custom' ? `<label>${t('customUrl')}<input type="url" dir="ltr" placeholder="https://my-server.com/v1" value="${esc(s.settings.customUrl)}" data-sk="customUrl"></label>` : '';
+      return `${url}${key}<label>${t('modelName')}<input type="text" dir="ltr" value="${esc(s.settings[p.modelField])}" data-sk="${p.modelField}"></label>`;
+    })()}
     <label>${t('autoSpeak')}<input type="checkbox" data-set="autoSpeak" ${s.settings.autoSpeak ? 'checked' : ''}></label>
     <button class="btn primary" data-act="savekey">${t('save')}</button>
+    <small class="${isOnline() ? 'on' : 'off'} status">● ${isOnline() ? t('online') : t('offline')}</small>
+  </section>
+  <section class="card settings"><h3>☁️ ${t('syncSection')}</h3>
+    <p class="hint">${t('syncHelp')}</p>
+    <label>${t('syncProvider')}<select data-set="syncProvider">${SYNC_PROVIDERS.map((p) => opt(p.id, s.settings.syncProvider, tr(p.name))).join('')}</select></label>
+    ${s.settings.syncProvider === 'supabase' ? `<label>Project URL<input type="url" dir="ltr" placeholder="https://xxxx.supabase.co" value="${esc(s.settings.supabaseUrl)}" data-sk="supabaseUrl"></label>
+      <label>anon key<input type="password" autocomplete="off" dir="ltr" placeholder="eyJ..." value="${esc(s.settings.supabaseKey)}" data-sk="supabaseKey"></label>
+      <details class="guide"><summary>${t('setupGuide')}</summary><p class="hint">${t('supaGuide')}</p><pre dir="ltr">${esc(SUPABASE_SQL)}</pre></details>` : ''}
+    ${s.settings.syncProvider === 'firebase' ? `<label>Database URL<input type="url" dir="ltr" placeholder="https://xxxx-default-rtdb.firebaseio.com" value="${esc(s.settings.firebaseUrl)}" data-sk="firebaseUrl"></label>
+      <label>Auth token<input type="password" autocomplete="off" dir="ltr" placeholder="optional" value="${esc(s.settings.firebaseAuth)}" data-sk="firebaseAuth"></label>
+      <details class="guide"><summary>${t('setupGuide')}</summary><p class="hint">${t('fireGuide')}</p><pre dir="ltr">${esc(FIREBASE_RULES)}</pre></details>` : ''}
+    ${s.settings.syncProvider !== 'none' ? `<label>${t('syncCode')}<input type="text" dir="ltr" value="${esc(s.settings.syncCode)}" data-sk="syncCode"></label>
+      <div class="row wrap"><button class="btn ghost" data-act="newcode">🎲 ${t('newCode')}</button><button class="btn primary" data-act="syncnow">☁️ ${t('syncNow')}</button></div>
+      <small class="hint" data-syncstatus>${syncStatusText()}</small>` : ''}
   </section>
   <section class="card settings"><h3>💾 ${t('data')}</h3>
     <div class="row wrap"><button class="btn ghost" data-act="export">⬇️ ${t('exportData')}</button><label class="btn ghost">⬆️ ${t('importData')}<input type="file" accept="application/json" data-act="import" hidden></label>
     <button class="btn danger" data-act="reset">🗑️ ${t('resetData')}</button></div>
   </section>
-  <p class="center hint">${t('appName')} · v1.0</p>`;
+  <p class="center hint">${t('appName')} · v2.0 · ${navigator.onLine ? '🌐 online' : '📴 offline'}</p>`;
 }
 
 // ——— معلم ———
@@ -376,8 +470,9 @@ function tutorView() {
   if (!s.tutor.history.length) s.tutor.history.push({ role: 'assistant', text: online ? t('tutorWelcome') : t('offlineHello'), off: !online, intro: true });
   return `<div class="tutorpage">
   <header class="top"><div class="brand"><span class="avatar big">👩‍🏫</span><div><b>${t('tutorTitle')}</b><small class="${online ? 'on' : 'off'}">● ${online ? t('online') : t('offline')}</small></div></div><button class="icon" data-act="clearchat" title="${t('clearChat')}">🗑️</button></header>
-  ${online ? `<div class="modes">${MODES.map(([k, l, ic]) => `<button class="chipbtn ${s.tutor.mode === k ? 'on' : ''}" data-mode="${k}">${ic} ${t(l)}</button>`).join('')}</div>`
-    : `<div class="banner">${!s.settings.apiKey ? t('needKey') : t('netOffline')} ${!s.settings.apiKey ? `<a href="#/profile">${t('goSettings')}</a>` : ''}</div>`}
+  ${online ? `<div class="modes">${MODES.map(([k, l, ic]) => `<button class="chipbtn ${s.tutor.mode === k ? 'on' : ''}" data-mode="${k}">${ic} ${t(l)}</button>`).join('')}</div>
+    ${s.tutor.mode === 'role' ? `<div class="modes scen"><small>${t('scenario')}</small>${SCENARIOS.map((x) => `<button class="chipbtn ${s.tutor.scenario === x.id ? 'on' : ''}" data-scen="${x.id}">${x.ic} ${esc(tr(x.t))}</button>`).join('')}</div>` : ''}`
+    : `<div class="banner">${!providerReady() ? t('needKey') : t('netOffline')} ${!providerReady() ? `<a href="#/profile">${t('goSettings')}</a>` : ''}</div>`}
   <div class="chat">${s.tutor.history.map(bubbleHtml).join('')}</div>
   <div class="composer">
     ${sttAvailable() ? `<button class="miclang" data-act="miclang">${micLang === 'ru-RU' ? t('micRu') : t('micFa')}</button><button class="mic" data-act="tmic">🎤</button>` : ''}
@@ -469,6 +564,7 @@ function render() {
   bindView();
 }
 let pendingAsk = '';
+async function updateAudioCount() { const el = $('[data-audiocount]'); if (el) el.textContent = `${t('audioSaved')} ${num(await audioCacheCount())}`; }
 
 function bindView() {
   const inp = $('[data-input]');
@@ -484,22 +580,30 @@ function bindView() {
     store.state.settings[k] = v;
     store.save();
     applySettings();
-    if (['lang', 'showPron'].includes(k)) render();
+    if (['lang', 'showPron', 'provider', 'ttsEngine', 'syncProvider', 'model'].includes(k)) render();
+    if (k === 'ttsVoice') speak('Здравствуйте! Как у вас дела?');
     if (k === 'rate') { el.previousElementSibling.textContent = v; speak('Привет! Как дела?'); }
   }));
+  updateAudioCount();
   const imp = $('[data-act=import]');
   if (imp) imp.addEventListener('change', async () => { try { store.import(await imp.files[0].text()); applySettings(); render(); toast('✓'); } catch (e) { toast('✗'); } });
 }
 
 // ——— کلیک‌ها (یک‌جا) ———
 document.addEventListener('click', async (e) => {
+  // پیوند به همین صفحه (مثلاً «بازگشت» بعد از بازی) باید صفحه را دوباره بسازد
+  const link = e.target.closest('a[href^="#"]');
+  if (link && link.getAttribute('href') === (location.hash || '#/') && !link.dataset.ask) { e.preventDefault(); render(); return; }
   const sayEl = e.target.closest('[data-say]');
   if (sayEl) { e.stopPropagation(); sayEl.classList.add('playing'); await speak(sayEl.dataset.say, { slow: !!sayEl.dataset.slow }); sayEl.classList.remove('playing'); return; }
   const sm = e.target.closest('[data-saymsg]');
   if (sm) { const m = store.state.tutor.history[Number(sm.dataset.saymsg)]; if (m) speakRussianParts(m.text); return; }
   const ask = e.target.closest('[data-ask]');
   if (ask) { pendingAsk = ask.dataset.ask; return; }
+  const scen = e.target.closest('[data-scen]');
+  if (scen) { const sc = scenarioById(scen.dataset.scen); store.state.tutor.scenario = sc.id; store.save(); $$('[data-scen]').forEach((b) => b.classList.toggle('on', b === scen)); sendTutor(t('roleStart', { s: `${sc.ic} ${tr(sc.t)}` })); return; }
   const mode = e.target.closest('[data-mode]');
+  if (mode && mode.dataset.mode === 'role') { store.state.tutor.mode = 'role'; store.save(); render(); return; }
   if (mode) { store.state.tutor.mode = mode.dataset.mode; store.save(); $$('[data-mode]').forEach((b) => b.classList.toggle('on', b === mode)); const starters = { lesson: isFa() ? 'بیا درس امروز را تمرین کنیم.' : 'Let\'s practise today\'s lesson.', role: isFa() ? 'بیا نقش‌آفرینی کنیم!' : 'Let\'s do a role-play!', quiz: isFa() ? 'از من سؤال بپرس.' : 'Quiz me.', correct: isFa() ? 'می‌خواهم جمله‌هایم را اصلاح کنی.' : 'Please correct my sentences.', free: isFa() ? 'سلام ماشا! بیا آزاد صحبت کنیم.' : 'Hi Masha! Let\'s chat.' }; sendTutor(starters[mode.dataset.mode]); return; }
   const el = e.target.closest('[data-act]');
   if (!el) return;
@@ -537,7 +641,29 @@ document.addEventListener('click', async (e) => {
       return;
     }
     case 'clearchat': store.state.tutor.history = []; offline.task = null; store.save(); return render();
-    case 'savekey': store.state.settings.apiKey = $('[data-key]').value.trim(); store.save(); toast(t('saved')); return;
+    case 'savekey': $$('[data-sk]').forEach((inp) => (store.state.settings[inp.dataset.sk] = inp.value.trim())); store.save(); toast(t('saved')); if (syncConfigured()) syncNow(); return render();
+    case 'newcode': { const inp = $('[data-sk=syncCode]'); if (inp) inp.value = newSyncCode(); return; }
+    case 'syncnow': {
+      $$('[data-sk]').forEach((inp) => (store.state.settings[inp.dataset.sk] = inp.value.trim())); store.save();
+      if (!syncConfigured()) { toast(t('syncFail') + ' ' + (isFa() ? 'تنظیمات ناقص است' : 'incomplete settings')); return; }
+      const ok = await syncNow();
+      toast(ok ? t('syncOk') : `${t('syncFail')} ${esc(syncState.error)}`, 4000);
+      return render();
+    }
+    case 'dlaudio': {
+      if (!navigator.onLine || !onlineTtsReady()) { toast(t('needTtsKey')); return; }
+      const texts = LESSONS.flatMap((l) => [...l.w.map((w) => w[0]), ...l.p.map((p) => p[0]), ...l.d.map((d) => d[1]), ...l.gr.ex.map((x) => x[0])]);
+      el.disabled = true;
+      const r = await prefetchAudio(texts, (d, n) => { el.textContent = `⬇️ ${num(d)}/${num(n)}`; });
+      el.disabled = false; el.textContent = `⬇️ ${t('dlAudio')}`;
+      toast(t('dlAudioDone', { n: num(r.total - r.failed) }) + (r.failed ? ` · ⚠️ ${num(r.failed)}` : ''), 4000);
+      updateAudioCount();
+      return;
+    }
+    case 'wodadd': store.srsAdd(todaysWords()); toast(t('added')); checkBadges(); return;
+    case 'wodquiz': return wodQuiz();
+    case 'gmatch': return startGame(matchGame);
+    case 'gspeed': return startGame(speedGame);
     case 'install': if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; } return;
     case 'export': {
       const blob = new Blob([store.export()], { type: 'application/json' });
@@ -570,8 +696,16 @@ async function micCheck(btn, target, out, onOk) {
 }
 
 window.addEventListener('hashchange', render);
-window.addEventListener('online', () => location.hash.startsWith('#/tutor') && render());
-window.addEventListener('offline', () => location.hash.startsWith('#/tutor') && render());
+// تغییر وضعیت اینترنت: صفحه‌هایی که وضعیت آنلاین را نشان می‌دهند به‌روز می‌شوند
+const netAware = () => ['', '#', '#/', '#/tutor', '#/profile'].includes(location.hash) && !document.body.classList.contains('focus');
+window.addEventListener('online', () => netAware() && render());
+window.addEventListener('offline', () => netAware() && render());
+syncState.listeners.add(() => {
+  const el = $('[data-syncstatus]'); if (el) el.innerHTML = syncStatusText();
+  // بعد از دریافت پیشرفت از ابر، صفحه اصلی و مرور تازه می‌شوند
+  if (!syncState.busy && ['', '#', '#/', '#/review'].includes(location.hash) && !document.body.classList.contains('focus')) render();
+});
+startAutoSync();
 applySettings();
 render();
 
