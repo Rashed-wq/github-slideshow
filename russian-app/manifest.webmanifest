@@ -1,0 +1,21 @@
+{
+  "name": "روسی‌یار — روسی در ۳۰ روز",
+  "short_name": "روسی‌یار",
+  "description": "آموزش مکالمه روسی در ۳۰ روز از مبتدی تا پیشرفته، با تلفظ فارسی و معلم هوشمند",
+  "id": "./",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "fa",
+  "background_color": "#f6f3ff",
+  "theme_color": "#7c3aed",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
