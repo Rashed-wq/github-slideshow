@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home Fit · تمرین خانگی</title>
+<meta name="description" content="Home fitness, boxing academy and nutrition, with 3D exercise demos. Works offline.">
+<meta name="theme-color" content="#0b0d10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Home Fit">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="app">
+
+  <aside class="side">
+    <div class="brand"><span class="logo">HF</span><div><b>Home Fit</b><small data-t="tagline"></small></div></div>
+    <nav class="nav" aria-label="main">
+      <button data-nav="home"><i>⌂</i><span data-t="home"></span></button>
+      <button data-nav="programs"><i>▦</i><span data-t="programs"></span></button>
+      <button data-nav="challenge"><i>◎</i><span data-t="challenge"></span></button>
+      <button data-nav="boxing"><i>◆</i><span data-t="boxing"></span></button>
+      <button data-nav="nutrition"><i>◉</i><span data-t="nutrition"></span></button>
+      <button data-nav="progress"><i>▲</i><span data-t="progress"></span></button>
+    </nav>
+  </aside>
+
+  <div class="main-col">
+    <header class="top">
+      <h1 id="pageTitle"></h1>
+      <div class="top-btns">
+        <button id="installBtn" class="btn sm pri" hidden data-t="installApp"></button>
+        <button id="soundBtn" class="btn sm ghost" data-act="sound"></button>
+        <button id="langBtn" class="btn sm" data-act="lang"></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="view on" id="v-home"></section>
+      <section class="view" id="v-programs"></section>
+      <section class="view" id="v-challenge"></section>
+      <section class="view" id="v-boxing"></section>
+      <section class="view" id="v-nutrition"></section>
+      <section class="view" id="v-progress"></section>
+    </main>
+  </div>
+
+  <nav class="bottom" aria-label="main mobile">
+    <button data-nav="home"><i>⌂</i><span data-t="s_home"></span></button>
+    <button data-nav="programs"><i>▦</i><span data-t="s_programs"></span></button>
+    <button data-nav="challenge"><i>◎</i><span data-t="s_challenge"></span></button>
+    <button data-nav="boxing"><i>◆</i><span data-t="s_boxing"></span></button>
+    <button data-nav="nutrition"><i>◉</i><span data-t="s_nutrition"></span></button>
+    <button data-nav="progress"><i>▲</i><span data-t="s_progress"></span></button>
+  </nav>
+</div>
+
+<!-- One shared WebGL canvas. It is moved into whichever figure box is visible. -->
+<div id="glHolder" hidden><canvas id="gl"></canvas></div>
+
+<div id="ov" class="overlay" hidden></div>
+<div id="run" class="overlay run" hidden></div>
+
+<script src="js/vendor/three.min.js"></script>
+<script src="js/figure.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  /* Install prompt for Chromium browsers (Windows, Android). iPhone uses Share > Add to Home Screen. */
+  (function () {
+    var deferred = null, btn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); deferred = e; btn.hidden = false;
+    });
+    btn.addEventListener('click', function () {
+      if (!deferred) return;
+      deferred.prompt();
+      deferred.userChoice.finally(function () { deferred = null; btn.hidden = true; });
+    });
+    window.addEventListener('appinstalled', function () { btn.hidden = true; });
+  })();
+</script>
+</body>
+</html>
