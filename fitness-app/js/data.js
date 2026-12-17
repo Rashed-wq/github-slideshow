@@ -48,7 +48,7 @@
   def('quad', { g: 'cool', n: { fa: 'کشش جلوی ران', en: 'Quad stretch' }, m: { fa: 'جلوی ران', en: 'Front of thighs' },
     cue: { fa: 'پاشنه را به سمت باسن ببرید', en: 'Bring the heel toward the glutes' },
     tips: { fa: ['زانوها کنار هم', 'برای تعادل به دیوار تکیه دهید'], en: ['Knees together', 'Hold a wall for balance'] },
-    hl: ['th'], an: 'n1', d: 7000,
+    hl: ['th'], d: 7000,
     f: [S({ a: 3, e: 5 }), S({ a1: -10, e1: -11, a2: 85, e2: 90, l1: -5, k1: -170, f1: -150 }), S({ a1: -10, e1: -11, a2: 85, e2: 90, l1: -5, k1: -170, f1: -150 }), S({ a1: -10, e1: -11, a2: 85, e2: 90, l1: -5, k1: -170, f1: -150 })] });
   def('chest_open', { g: 'cool', n: { fa: 'باز کردن سینه', en: 'Chest opener' }, m: { fa: 'سینه و جلوی شانه', en: 'Chest & front shoulders' },
     cue: { fa: '۵ نفس عمیق؛ سینه را جلو ببرید', en: '5 deep breaths; open the chest' },
@@ -88,7 +88,7 @@
     cue: { fa: 'بدن صاف و سینه تا نزدیک زمین', en: 'Straight body, chest close to the floor' },
     tips: { fa: ['آرنج‌ها حدود ۴۵ درجه از بدن', 'اگر سخت است، روی زانو انجام دهید'], en: ['Elbows about 45° from the body', 'Too hard? Do knee push-ups'] },
     hl: ['chest', 'ua', 'sho'], an: 'o1', ax: 24, d: 2800,
-    f: [S({ t: 69, a: 0, e: 0, l: -69, k: -69, f: 21 }), S({ t: 82, a: -73, e: 42, l: -82, k: -82, f: 8 })] });
+    f: [S({ t: 72, a: -20, e: 5, l: -72, k: -72, f: 8 }), S({ t: 82, a: -73, e: 42, l: -82, k: -82, f: 8 })] });
   def('pushup_knee', { g: 'chest', n: { fa: 'شنا روی زانو', en: 'Knee push-up' }, m: { fa: 'سینه و پشت‌بازو', en: 'Chest & triceps' },
     cue: { fa: 'از سر تا زانو یک خط صاف', en: 'Straight line from head to knees' },
     tips: { fa: ['زانوها روی زمین', 'وقتی آسان شد، روی پنجه‌ها'], en: ['Knees on the floor', 'Progress to toes when it feels easy'] },
@@ -191,7 +191,7 @@
     cue: { fa: 'آرنج تقریباً ۹۰ درجه؛ چرخش از پا تا مشت', en: 'Elbow about 90°; rotate from the legs' },
     tips: { fa: ['مشت از کنار سر حرکت کند', 'آرنج همیشه بالاتر از مشت'], en: ['Fist travels around the head', 'Keep the elbow higher than the fist'] },
     hl: ['sho', 'ua', 'abs'], fr: 1, d: 1800,
-    f: [F({ a: 120, e: 150 }), F({ a: 90, e: 0 })] });
+    f: [F({ a: 40, e: 110 }), F({ a: 95, e: 95 })] });
   def('upper', { g: 'box', n: { fa: 'آپرکات (پنج و شش)', en: 'Uppercut (5 & 6)' }, m: { fa: 'بازو، شانه و پاها', en: 'Arm, shoulder & legs' },
     cue: { fa: 'از زانوها بالا بیایید؛ مشت از زیر بالا برود', en: 'Rise from the knees; the fist travels up' },
     tips: { fa: ['مشت از زیر چانهٔ حریف', 'هنگام بالا آمدن کمی زانو خم'], en: ['Path under the opponent’s chin', 'Slight knee bend while rising'] },
